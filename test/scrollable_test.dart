@@ -200,6 +200,110 @@ void defineTests() {
       expect(scrollViews.first.controller, isNot(equals(scrollViews.last.controller)));
     });
 
+    // Regression test for #63 on the table path. Tables use the same
+    // _ScrollControllerBuilder as code blocks, but only the code-block case
+    // asserted independent *movement*; the table case stopped at controller
+    // identity, which passes even with a shared controller.
+    testWidgets('two tables scroll horizontally independently (#63)', (WidgetTester tester) async {
+      const String data =
+          '|Header 1|Header 2|Header 3|'
+          '\n|-----|-----|-----|'
+          '\n|Col 1|Col 2|Col 3|'
+          '\n'
+          '\n|Header 1|Header 2|Header 3|'
+          '\n|-----|-----|-----|'
+          '\n|Col 1|Col 2|Col 3|';
+
+      await tester.pumpWidget(
+        boilerplate(
+          Theme(
+            data: ThemeData(platform: TargetPlatform.macOS),
+            child: MediaQuery(
+              data: const MediaQueryData(size: Size(400, 600)),
+              child: Center(
+                child: SizedBox(
+                  width: 400,
+                  child: MarkdownBody(
+                    data: data,
+                    styleSheet: MarkdownStyleSheet(tableColumnWidth: const FixedColumnWidth(500)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+
+      final List<SingleChildScrollView> scrollViews = tester.allWidgets.whereType<SingleChildScrollView>().toList();
+      expect(scrollViews, hasLength(2));
+      expect(scrollViews[0].controller, isNotNull);
+      expect(scrollViews[1].controller, isNotNull);
+      expect(scrollViews[0].controller!.position.maxScrollExtent, greaterThan(0.0));
+      expect(scrollViews[1].controller!.position.maxScrollExtent, greaterThan(0.0));
+
+      await tester.drag(find.byType(SingleChildScrollView).first, const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      // The second table must not have moved.
+      expect(scrollViews[0].controller!.position.pixels, greaterThan(0.0));
+      expect(scrollViews[1].controller!.position.pixels, 0.0);
+
+      await tester.drag(find.byType(SingleChildScrollView).last, const Offset(-150, 0));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(scrollViews[1].controller!.position.pixels, greaterThan(0.0));
+
+      expect(scrollViews[0].controller, isNot(same(scrollViews[1].controller)));
+    });
+
+    // Regression test for #63 through the Markdown widget, which wraps its
+    // content in an outer ListView. The existing tests all use MarkdownBody;
+    // this covers the code blocks nested inside that outer scrollable.
+    testWidgets('code blocks scroll independently inside Markdown with its outer ListView (#63)', (
+      WidgetTester tester,
+    ) async {
+      final String data = '```\n${'a' * 400}\n```\n\n```\n${'b' * 400}\n```';
+
+      await tester.pumpWidget(
+        boilerplate(
+          Theme(
+            data: ThemeData(platform: TargetPlatform.macOS),
+            child: MediaQuery(
+              data: const MediaQueryData(size: Size(400, 600)),
+              child: Markdown(data: data),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+
+      // Markdown wraps its content in an outer ListView.
+      expect(tester.allWidgets.whereType<ListView>(), isNotEmpty);
+
+      final List<SingleChildScrollView> scrollViews = tester.allWidgets.whereType<SingleChildScrollView>().toList();
+      expect(scrollViews, hasLength(2));
+      expect(scrollViews[0].controller, isNotNull);
+      expect(scrollViews[1].controller, isNotNull);
+      expect(scrollViews[0].controller!.position.maxScrollExtent, greaterThan(0.0));
+      expect(scrollViews[1].controller!.position.maxScrollExtent, greaterThan(0.0));
+
+      await tester.drag(find.byType(SingleChildScrollView).first, const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      expect(scrollViews[0].controller!.position.pixels, greaterThan(0.0));
+      expect(scrollViews[1].controller!.position.pixels, 0.0);
+
+      await tester.drag(find.byType(SingleChildScrollView).last, const Offset(-150, 0));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(scrollViews[1].controller!.position.pixels, greaterThan(0.0));
+
+      expect(scrollViews[0].controller, isNot(same(scrollViews[1].controller)));
+    });
+
     testWidgets('noScroll renders content in a non-scrolling Column', (WidgetTester tester) async {
       const String data = '# A\n\npara one\n\npara two';
 
