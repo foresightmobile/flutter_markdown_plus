@@ -203,7 +203,7 @@ void defineTests() {
     // Regression test for #63 on the table path. Tables use the same
     // _ScrollControllerBuilder as code blocks, but only the code-block case
     // asserted independent *movement*; the table case stopped at controller
-    // identity, which passes even with a shared controller.
+    // identity without exercising horizontal drag movement.
     testWidgets('two tables scroll horizontally independently (#63)', (WidgetTester tester) async {
       const String data =
           '|Header 1|Header 2|Header 3|'
@@ -247,20 +247,23 @@ void defineTests() {
       expect(tester.takeException(), isNull);
 
       // The second table must not have moved.
-      expect(scrollViews[0].controller!.position.pixels, greaterThan(0.0));
+      final double firstPixels = scrollViews[0].controller!.position.pixels;
+      expect(firstPixels, greaterThan(0.0));
       expect(scrollViews[1].controller!.position.pixels, 0.0);
 
       await tester.drag(find.byType(SingleChildScrollView).last, const Offset(-150, 0));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(scrollViews[1].controller!.position.pixels, greaterThan(0.0));
+      expect(scrollViews[0].controller!.position.pixels, firstPixels);
 
       expect(scrollViews[0].controller, isNot(same(scrollViews[1].controller)));
     });
 
     // Regression test for #63 through the Markdown widget, which wraps its
-    // content in an outer ListView. The existing tests all use MarkdownBody;
-    // this covers the code blocks nested inside that outer scrollable.
+    // content in an outer ListView. The existing #63 regression tests use
+    // MarkdownBody; this covers the code blocks nested inside that outer
+    // scrollable.
     testWidgets('code blocks scroll independently inside Markdown with its outer ListView (#63)', (
       WidgetTester tester,
     ) async {
@@ -293,13 +296,15 @@ void defineTests() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      expect(scrollViews[0].controller!.position.pixels, greaterThan(0.0));
+      final double firstPixels = scrollViews[0].controller!.position.pixels;
+      expect(firstPixels, greaterThan(0.0));
       expect(scrollViews[1].controller!.position.pixels, 0.0);
 
       await tester.drag(find.byType(SingleChildScrollView).last, const Offset(-150, 0));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(scrollViews[1].controller!.position.pixels, greaterThan(0.0));
+      expect(scrollViews[0].controller!.position.pixels, firstPixels);
 
       expect(scrollViews[0].controller, isNot(same(scrollViews[1].controller)));
     });
