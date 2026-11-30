@@ -9,6 +9,9 @@ The package is **actively maintained**: bug reports are triaged against the curr
 
 ### Recent highlights
 
+- **`forceStrutHeight` & inline widget sizing (1.1.0)** — paragraphs containing inline `WidgetSpan`s now let their lines expand instead of clipping, and `forceStrutHeight: false` lets text-only blocks grow naturally with custom fonts and hard line breaks (`#152`).
+- **Flutter `>=3.35.0` / Dart `^3.9.0` compatibility floor (1.1.0)** — older Flutter SDKs continue resolving `1.0.12`.
+- **GitHub alert syntax crash fix (1.1.0)** — `> [!NOTE]` and other alert kinds under `ExtensionSet.gitHubWeb` no longer crash `MarkdownBuilder`, and custom block builders for `div` are supported (`#59`).
 - **`contextMenuBuilder`** — customise or suppress the text-selection toolbar shown when `selectable` is enabled (1.0.10).
 - **`noScroll`** — render `Markdown` in a non-scrolling `Column` for embedding inside an existing scroll view (1.0.8).
 - **Theme-aware blockquotes** — default blockquote styling now adapts to light and dark themes (1.0.8).
