@@ -10,8 +10,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 import '../shared/markdown_demo_widget.dart';
 
-const String _data =
-    '## Tall inline widget\n\n'
+const String _data = '## Tall inline widget\n\n'
     'The ![tall star](inline-star) fits between two words.\n\n'
     '## Mixed-size text\n\n'
     'Small text **and big text** share a line.  \n'
