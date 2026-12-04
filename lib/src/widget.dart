@@ -159,9 +159,8 @@ enum MarkdownListItemCrossAxisAlignment {
   ///
   /// However, note that this alignment does not support intrinsic height
   /// measurements because [RenderFlex] does not support it for
-  /// [CrossAxisAlignment.baseline].
-  /// See https://github.com/flutter/flutter_markdown_plus/issues/311 for cases,
-  /// where this might be a problem for you.
+  /// [CrossAxisAlignment.baseline], which can cause layout errors inside
+  /// widgets such as [IntrinsicHeight] or dialogs that query intrinsic sizing.
   ///
   /// See also:
   /// * [start], which allows for intrinsic height measurements.
@@ -173,9 +172,8 @@ enum MarkdownListItemCrossAxisAlignment {
   /// This alignment will ensure that intrinsic height measurements work.
   ///
   /// However, note that this alignment might not line up the bullet with the
-  /// list text in the way you would expect in certain scenarios.
-  /// See https://github.com/flutter/flutter_markdown_plus/issues/169 for example
-  /// cases that do not produce expected results.
+  /// list text in the way you would expect when list items start with
+  /// headings, larger text, or tall inline widgets.
   ///
   /// See also:
   /// * [baseline], which will position the bullet and list item on the
