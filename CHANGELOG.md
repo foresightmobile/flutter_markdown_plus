@@ -1,7 +1,3 @@
-## 1.1.0-dev.1
-
-First prerelease of 1.1.0, published for a soak before stable (see 1.1.0 for the full notes, which apply to this prerelease as well).
-
 ## 1.1.0
 
 * Raised the Compatibility Floor — the oldest Flutter version the package declares support for — from Flutter `>=3.27.1` to `>=3.35.0`, with the Dart `sdk` lower bound moving to `^3.9.0`, the Dart version bundled with Flutter 3.35.0. Anyone on Flutter older than 3.35.0 keeps resolving 1.0.12. (#154)
@@ -16,6 +12,7 @@ First prerelease of 1.1.0, published for a soak before stable (see 1.1.0 for the
 * [@dux-web](https://github.com/dux-web) for detecting `WidgetSpan` recursively so inline widgets can expand their text line (#149)
 * [@st0ck](https://github.com/st0ck) for the `forceStrutHeight` opt-out (#152)
 * [@arrrrny](https://github.com/arrrrny) ([zuraffa_markdown](https://github.com/arrrrny/zuraffa_markdown)) for identifying the invalid-scheme test bug and image stream leak in `test/image_test.dart` (#190)
+* [@boonyongyang](https://github.com/boonyongyang) for adding the inline widgets and `forceStrutHeight` example demo (#204)
 
 ## 1.0.12
 
