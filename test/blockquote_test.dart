@@ -54,7 +54,7 @@ void defineTests() {
 
       /// Markdown guide (link - should use link color)
       expect(styledTextParts[1].text, 'Markdown guide');
-      expect(styledTextParts[1].style!.color, Colors.blue);
+      expect(styledTextParts[1].style!.color, theme.colorScheme.primary);
 
       /// and this is
       expect(styledTextParts[2].text, ' and this is ');

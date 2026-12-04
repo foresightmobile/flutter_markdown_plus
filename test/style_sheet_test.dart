@@ -119,7 +119,7 @@ void defineTests() {
       final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(theme);
 
       // a
-      expect(style.a!.color, Colors.blue);
+      expect(style.a!.color, theme.colorScheme.primary);
 
       // p
       expect(style.p, theme.textTheme.bodyMedium);
@@ -175,6 +175,25 @@ void defineTests() {
 
       // tableBody
       expect(style.tableBody, theme.textTheme.bodyMedium);
+    });
+
+    testWidgets('link color derives from theme colorScheme.primary in light and dark themes', (
+      WidgetTester tester,
+    ) async {
+      final ThemeData lightTheme = ThemeData.light().copyWith(textTheme: textTheme);
+      final ThemeData darkTheme = ThemeData.dark().copyWith(textTheme: textTheme);
+
+      final MarkdownStyleSheet lightStyle = MarkdownStyleSheet.fromTheme(lightTheme);
+      final MarkdownStyleSheet darkStyle = MarkdownStyleSheet.fromTheme(darkTheme);
+      expect(lightStyle.a!.color, lightTheme.colorScheme.primary);
+      expect(darkStyle.a!.color, darkTheme.colorScheme.primary);
+      expect(lightStyle.a!.color, isNot(darkStyle.a!.color));
+
+      final MarkdownStyleSheet lightLargeStyle = MarkdownStyleSheet.largeFromTheme(lightTheme);
+      final MarkdownStyleSheet darkLargeStyle = MarkdownStyleSheet.largeFromTheme(darkTheme);
+      expect(lightLargeStyle.a!.color, lightTheme.colorScheme.primary);
+      expect(darkLargeStyle.a!.color, darkTheme.colorScheme.primary);
+      expect(lightLargeStyle.a!.color, isNot(darkLargeStyle.a!.color));
     });
 
     testWidgets('merge 2 style sheets', (WidgetTester tester) async {
