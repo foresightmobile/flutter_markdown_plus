@@ -102,7 +102,7 @@ class MarkdownStyleSheet {
   factory MarkdownStyleSheet.fromTheme(ThemeData theme) {
     assert(theme.textTheme.bodyMedium?.fontSize != null);
     return MarkdownStyleSheet(
-      a: const TextStyle(color: Colors.blue),
+      a: TextStyle(color: theme.colorScheme.primary),
       p: theme.textTheme.bodyMedium,
       pPadding: EdgeInsets.zero,
       code: theme.textTheme.bodyMedium!.copyWith(
@@ -257,7 +257,7 @@ class MarkdownStyleSheet {
   /// [MarkdownStyle.fromTheme].
   factory MarkdownStyleSheet.largeFromTheme(ThemeData theme) {
     return MarkdownStyleSheet(
-      a: const TextStyle(color: Colors.blue),
+      a: TextStyle(color: theme.colorScheme.primary),
       p: theme.textTheme.bodyMedium,
       pPadding: EdgeInsets.zero,
       code: theme.textTheme.bodyMedium!.copyWith(
