@@ -13,11 +13,7 @@ void main() => defineTests();
 void defineTests() {
   group('MarkdownStyleSheet.strutStyle and leadingDistribution (#172, #109)', () {
     testWidgets('preserves 1.1.0 default strut behavior when strutStyle is omitted', (WidgetTester tester) async {
-      const TextStyle pStyle = TextStyle(
-        fontSize: 17,
-        height: 1.6,
-        leadingDistribution: TextLeadingDistribution.even,
-      );
+      const TextStyle pStyle = TextStyle(fontSize: 17, height: 1.6, leadingDistribution: TextLeadingDistribution.even);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -45,11 +41,7 @@ void defineTests() {
     testWidgets('propagates leadingDistribution onto StrutStyle when forceStrutHeight is false', (
       WidgetTester tester,
     ) async {
-      const TextStyle pStyle = TextStyle(
-        fontSize: 17,
-        height: 1.6,
-        leadingDistribution: TextLeadingDistribution.even,
-      );
+      const TextStyle pStyle = TextStyle(fontSize: 17, height: 1.6, leadingDistribution: TextLeadingDistribution.even);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -69,80 +61,80 @@ void defineTests() {
       expect(text.strutStyle!.leadingDistribution, TextLeadingDistribution.even);
     });
 
-    testWidgets('StrutStyle.disabled matches plain Text.rich height and baseline under DefaultTextHeightBehavior (#172 repro)', (
-      WidgetTester tester,
-    ) async {
-      const TextStyle pStyle = TextStyle(
-        fontSize: 17,
-        height: 1.6,
-        leadingDistribution: TextLeadingDistribution.even,
-      );
-      const TextHeightBehavior heightBehavior = TextHeightBehavior(
-        applyHeightToFirstAscent: false,
-        applyHeightToLastDescent: false,
-      );
+    testWidgets(
+      'StrutStyle.disabled matches plain Text.rich height and baseline under DefaultTextHeightBehavior (#172 repro)',
+      (WidgetTester tester) async {
+        const TextStyle pStyle = TextStyle(
+          fontSize: 17,
+          height: 1.6,
+          leadingDistribution: TextLeadingDistribution.even,
+        );
+        const TextHeightBehavior heightBehavior = TextHeightBehavior(
+          applyHeightToFirstAscent: false,
+          applyHeightToLastDescent: false,
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: DefaultTextHeightBehavior(
-              textHeightBehavior: heightBehavior,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const Text.rich(TextSpan(text: 'Hello', style: pStyle), key: ValueKey<String>('plain')),
-                  MarkdownBody(
-                    key: const ValueKey<String>('default_md'),
-                    data: 'Hello',
-                    styleSheet: MarkdownStyleSheet(p: pStyle),
-                  ),
-                  MarkdownBody(
-                    key: const ValueKey<String>('disabled_md'),
-                    data: 'Hello',
-                    styleSheet: MarkdownStyleSheet(p: pStyle, strutStyle: StrutStyle.disabled),
-                  ),
-                ],
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: DefaultTextHeightBehavior(
+                textHeightBehavior: heightBehavior,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const Text.rich(
+                      TextSpan(text: 'Hello', style: pStyle),
+                      key: ValueKey<String>('plain'),
+                    ),
+                    MarkdownBody(
+                      key: const ValueKey<String>('default_md'),
+                      data: 'Hello',
+                      styleSheet: MarkdownStyleSheet(p: pStyle),
+                    ),
+                    MarkdownBody(
+                      key: const ValueKey<String>('disabled_md'),
+                      data: 'Hello',
+                      styleSheet: MarkdownStyleSheet(p: pStyle, strutStyle: StrutStyle.disabled),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      final Size plainSize = tester.getSize(find.byKey(const ValueKey<String>('plain')));
-      final Size defaultMdSize = tester.getSize(find.byKey(const ValueKey<String>('default_md')));
-      final Size disabledMdSize = tester.getSize(find.byKey(const ValueKey<String>('disabled_md')));
+        final Size plainSize = tester.getSize(find.byKey(const ValueKey<String>('plain')));
+        final Size defaultMdSize = tester.getSize(find.byKey(const ValueKey<String>('default_md')));
+        final Size disabledMdSize = tester.getSize(find.byKey(const ValueKey<String>('disabled_md')));
 
-      // Default forced strut keeps the full 1.6 * 17 ~= 27.2 line height, ignoring DefaultTextHeightBehavior.
-      expect(defaultMdSize.height, greaterThan(plainSize.height + 4.0));
+        // Default forced strut keeps the full 1.6 * 17 ~= 27.2 line height, ignoring DefaultTextHeightBehavior.
+        expect(defaultMdSize.height, greaterThan(plainSize.height + 4.0));
 
-      // Opting out with StrutStyle.disabled removes the strut so height matches plain Text.rich.
-      final Text disabledText = tester.widget<Text>(
-        find.descendant(of: find.byKey(const ValueKey<String>('disabled_md')), matching: find.byType(Text)),
-      );
-      expect(disabledText.strutStyle, isNull);
-      expect(disabledMdSize.height, closeTo(plainSize.height, 0.01));
+        // Opting out with StrutStyle.disabled removes the strut so height matches plain Text.rich.
+        final Text disabledText = tester.widget<Text>(
+          find.descendant(of: find.byKey(const ValueKey<String>('disabled_md')), matching: find.byType(Text)),
+        );
+        expect(disabledText.strutStyle, isNull);
+        expect(disabledMdSize.height, closeTo(plainSize.height, 0.01));
 
-      // Baseline must also match plain Text.rich rather than the forced-strut offset.
-      final RenderBox plainBox = tester.renderObject<RenderBox>(find.byKey(const ValueKey<String>('plain')));
-      final RenderBox defaultBox = tester.renderObject<RenderBox>(find.byKey(const ValueKey<String>('default_md')));
-      final RenderBox disabledBox = tester.renderObject<RenderBox>(find.byKey(const ValueKey<String>('disabled_md')));
+        // Baseline must also match plain Text.rich rather than the forced-strut offset.
+        final RenderBox plainBox = tester.renderObject<RenderBox>(find.byKey(const ValueKey<String>('plain')));
+        final RenderBox defaultBox = tester.renderObject<RenderBox>(find.byKey(const ValueKey<String>('default_md')));
+        final RenderBox disabledBox = tester.renderObject<RenderBox>(find.byKey(const ValueKey<String>('disabled_md')));
 
-      final double plainBaseline = plainBox.getDryBaseline(const BoxConstraints(), TextBaseline.alphabetic)!;
-      final double defaultBaseline = defaultBox.getDryBaseline(const BoxConstraints(), TextBaseline.alphabetic)!;
-      final double disabledBaseline = disabledBox.getDryBaseline(const BoxConstraints(), TextBaseline.alphabetic)!;
+        final double plainBaseline = plainBox.getDryBaseline(const BoxConstraints(), TextBaseline.alphabetic)!;
+        final double defaultBaseline = defaultBox.getDryBaseline(const BoxConstraints(), TextBaseline.alphabetic)!;
+        final double disabledBaseline = disabledBox.getDryBaseline(const BoxConstraints(), TextBaseline.alphabetic)!;
 
-      expect(defaultBaseline, greaterThan(plainBaseline + 1.5));
-      expect(disabledBaseline, closeTo(plainBaseline, 0.01));
-    });
+        expect(defaultBaseline, greaterThan(plainBaseline + 1.5));
+        expect(disabledBaseline, closeTo(plainBaseline, 0.01));
+      },
+    );
 
     testWidgets('StrutStyle.disabled matches SelectableText.rich height under DefaultTextStyle textHeightBehavior', (
       WidgetTester tester,
     ) async {
-      const TextStyle pStyle = TextStyle(
-        fontSize: 17,
-        height: 1.6,
-        leadingDistribution: TextLeadingDistribution.even,
-      );
+      const TextStyle pStyle = TextStyle(fontSize: 17, height: 1.6, leadingDistribution: TextLeadingDistribution.even);
       const TextHeightBehavior heightBehavior = TextHeightBehavior(
         applyHeightToFirstAscent: false,
         applyHeightToLastDescent: false,

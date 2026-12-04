@@ -44,9 +44,7 @@ void defineTests() {
     testWidgets('preserves blank lines between paragraphs and headings', (WidgetTester tester) async {
       final String? plainText = await _selectAllAndGetPlainText(
         tester,
-        const MarkdownBody(
-          data: '# Title\n\nFirst paragraph alpha.\n\nSecond **bold** paragraph bravo.',
-        ),
+        const MarkdownBody(data: '# Title\n\nFirst paragraph alpha.\n\nSecond **bold** paragraph bravo.'),
       );
 
       expect(plainText, 'Title\n\nFirst paragraph alpha.\n\nSecond bold paragraph bravo.');
@@ -55,9 +53,7 @@ void defineTests() {
     testWidgets('joins list items with newlines and separates bullet from item text', (WidgetTester tester) async {
       final String? plainText = await _selectAllAndGetPlainText(
         tester,
-        const MarkdownBody(
-          data: '- item one\n- item two\n- item three',
-        ),
+        const MarkdownBody(data: '- item one\n- item two\n- item three'),
       );
 
       expect(plainText, '• item one\n\n• item two\n\n• item three');
@@ -83,10 +79,7 @@ code line 2
 
 Trailing paragraph.''';
 
-      final String? plainText = await _selectAllAndGetPlainText(
-        tester,
-        const MarkdownBody(data: doc),
-      );
+      final String? plainText = await _selectAllAndGetPlainText(tester, const MarkdownBody(data: doc));
 
       expect(plainText, isNotNull);
       expect(plainText, contains('Title\n\nFirst paragraph alpha.'));
@@ -98,9 +91,7 @@ Trailing paragraph.''';
     testWidgets('preserves table cell and row separators', (WidgetTester tester) async {
       final String? plainText = await _selectAllAndGetPlainText(
         tester,
-        const MarkdownBody(
-          data: '| A | B |\n| --- | --- |\n| 1 | 2 |',
-        ),
+        const MarkdownBody(data: '| A | B |\n| --- | --- |\n| 1 | 2 |'),
       );
 
       expect(plainText, 'A B\n\n1 2');
@@ -115,18 +106,14 @@ Trailing paragraph.''';
         }
         return null;
       });
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null),
-      );
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: SelectionArea(
               onSelectionChanged: (SelectedContent? selected) => content = selected,
-              child: const MarkdownBody(
-                data: 'First paragraph alpha.\n\nSecond paragraph bravo.',
-              ),
+              child: const MarkdownBody(data: 'First paragraph alpha.\n\nSecond paragraph bravo.'),
             ),
           ),
         ),
@@ -164,9 +151,7 @@ Trailing paragraph.''';
         const SingleChildScrollView(
           child: SizedBox(
             width: 240,
-            child: MarkdownBody(
-              data: 'Paragraph one with enough words to wrap cleanly.\n\nParagraph two.',
-            ),
+            child: MarkdownBody(data: 'Paragraph one with enough words to wrap cleanly.\n\nParagraph two.'),
           ),
         ),
         textScaler: const TextScaler.linear(2.5),
@@ -176,10 +161,7 @@ Trailing paragraph.''';
     });
 
     testWidgets('handles empty document cleanly', (WidgetTester tester) async {
-      final String? emptyPlainText = await _selectAllAndGetPlainText(
-        tester,
-        const MarkdownBody(data: ''),
-      );
+      final String? emptyPlainText = await _selectAllAndGetPlainText(tester, const MarkdownBody(data: ''));
       expect(emptyPlainText, anyOf(isNull, isEmpty));
     });
 
@@ -188,9 +170,7 @@ Trailing paragraph.''';
     ) async {
       final String? whitespacePlainText = await _selectAllAndGetPlainText(
         tester,
-        const MarkdownBody(
-          data: 'Hello  \nworld\n\n\n\nNext paragraph.',
-        ),
+        const MarkdownBody(data: 'Hello  \nworld\n\n\n\nNext paragraph.'),
       );
 
       expect(whitespacePlainText, 'Hello\nworld\n\nNext paragraph.');
@@ -199,9 +179,7 @@ Trailing paragraph.''';
     testWidgets('works with Markdown (ListView)', (WidgetTester tester) async {
       final String? listViewText = await _selectAllAndGetPlainText(
         tester,
-        const Markdown(
-          data: '# Heading\n\nBody paragraph.',
-        ),
+        const Markdown(data: '# Heading\n\nBody paragraph.'),
       );
       expect(listViewText, 'Heading\n\nBody paragraph.');
     });
@@ -209,10 +187,7 @@ Trailing paragraph.''';
     testWidgets('works with Markdown(noScroll: true)', (WidgetTester tester) async {
       final String? noScrollText = await _selectAllAndGetPlainText(
         tester,
-        const Markdown(
-          noScroll: true,
-          data: '# Heading\n\nBody paragraph.',
-        ),
+        const Markdown(noScroll: true, data: '# Heading\n\nBody paragraph.'),
       );
       expect(noScrollText, 'Heading\n\nBody paragraph.');
     });
@@ -220,10 +195,7 @@ Trailing paragraph.''';
     testWidgets('joinSelectedBlocks: false restores raw SelectionArea concatenation', (WidgetTester tester) async {
       final String? plainText = await _selectAllAndGetPlainText(
         tester,
-        const MarkdownBody(
-          joinSelectedBlocks: false,
-          data: 'First paragraph.\n\nSecond paragraph.',
-        ),
+        const MarkdownBody(joinSelectedBlocks: false, data: 'First paragraph.\n\nSecond paragraph.'),
       );
 
       expect(plainText, 'First paragraph.Second paragraph.');
@@ -245,10 +217,7 @@ Trailing paragraph.''';
               child: StatefulBuilder(
                 builder: (BuildContext context, StateSetter setState) {
                   update = setState;
-                  return MarkdownBody(
-                    data: markdownData,
-                    joinSelectedBlocks: join,
-                  );
+                  return MarkdownBody(data: markdownData, joinSelectedBlocks: join);
                 },
               ),
             ),
@@ -275,9 +244,7 @@ Trailing paragraph.''';
       expect(content?.plainText, 'Alpha\n\nBeta');
     });
 
-    testWidgets('does not wrap or affect selectable: true or non-SelectionArea rendering', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('does not wrap or affect selectable: true or non-SelectionArea rendering', (WidgetTester tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
