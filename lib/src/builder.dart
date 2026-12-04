@@ -1016,6 +1016,31 @@ class MarkdownBuilder implements md.NodeVisitor {
     return span is TextSpan && (span.children?.any(_hasWidgetSpan) ?? false);
   }
 
+  StrutStyle? _resolveStrutStyle(TextStyle? baseStyle, TextSpan text) {
+    final StrutStyle? configured = styleSheet.strutStyle;
+    if (configured == StrutStyle.disabled) {
+      // SelectableText treats null as `const StrutStyle()`, so pass
+      // StrutStyle.disabled explicitly when selectable; Text disables both.
+      return selectable ? StrutStyle.disabled : null;
+    }
+    if (configured != null) {
+      return configured;
+    }
+    if (baseStyle == null) {
+      return null;
+    }
+    return StrutStyle(
+      fontFamily: baseStyle.fontFamily,
+      fontSize: baseStyle.fontSize ?? styleSheet.p?.fontSize,
+      height: baseStyle.height ?? styleSheet.p?.height,
+      leadingDistribution: forceStrutHeight
+          ? null
+          : (baseStyle.leadingDistribution ?? styleSheet.p?.leadingDistribution),
+      leading: 0,
+      forceStrutHeight: forceStrutHeight && !_hasWidgetSpan(text),
+    );
+  }
+
   Widget _buildRichText(TextSpan text, {TextAlign? textAlign, String? key}) {
     //Adding a unique key prevents the problem of using the same link handler for text spans with the same text
     final Key k = key == null ? UniqueKey() : Key(key);
@@ -1024,15 +1049,7 @@ class MarkdownBuilder implements md.NodeVisitor {
     // while mixed font weights within a block no longer shift line height.
     // Inline widgets may be taller than that strut and must expand their lines.
     final TextStyle? baseStyle = text.style ?? styleSheet.p;
-    final StrutStyle? strutStyle = baseStyle != null
-        ? StrutStyle(
-            fontFamily: baseStyle.fontFamily,
-            fontSize: baseStyle.fontSize ?? styleSheet.p?.fontSize,
-            height: baseStyle.height ?? styleSheet.p?.height,
-            leading: 0,
-            forceStrutHeight: forceStrutHeight && !_hasWidgetSpan(text),
-          )
-        : null;
+    final StrutStyle? strutStyle = _resolveStrutStyle(baseStyle, text);
     if (selectable) {
       return SelectableText.rich(
         text,
