@@ -19,18 +19,13 @@ void main() => defineTests();
 void defineTests() {
   group('Image', () {
     setUpAll(setUpGoldens);
-    // Image stream handles outlive a test unless the cache is cleared. The
-    // golden tests used to do this incidentally at their end; now that they
-    // can be skipped, clear it after every test instead. Deferred in a lambda
-    // because the binding does not exist at group-declaration time.
-    tearDown(() => imageCache.clear());
     setUp(() {
       // Only needs to be done once since the HttpClient generated
       // by this override is cached as a static singleton.
       io.HttpOverrides.global = TestHttpOverrides();
     });
 
-    testWidgets('should not interrupt styling', (WidgetTester tester) async {
+    _testImageWidgets('should not interrupt styling', (WidgetTester tester) async {
       const String data = '_textbefore ![alt](https://img) textafter_';
       await tester.pumpWidget(boilerplate(const Markdown(data: data)));
 
@@ -49,7 +44,7 @@ void defineTests() {
       expect(secondTextSpan.style!.fontStyle, FontStyle.italic);
     });
 
-    testWidgets('should work with a link', (WidgetTester tester) async {
+    _testImageWidgets('should work with a link', (WidgetTester tester) async {
       const String data = '![alt](https://img#50x50)';
       await tester.pumpWidget(boilerplate(const Markdown(data: data)));
 
@@ -60,7 +55,7 @@ void defineTests() {
       expect(image.height, 50);
     });
 
-    testWidgets('should work with relative remote image', (WidgetTester tester) async {
+    _testImageWidgets('should work with relative remote image', (WidgetTester tester) async {
       const String data = '![alt](/img.png)';
       await tester.pumpWidget(boilerplate(const Markdown(data: data, imageDirectory: 'https://localhost')));
 
@@ -71,7 +66,7 @@ void defineTests() {
       expect((image.image as NetworkImage).url, 'https://localhost/img.png');
     });
 
-    testWidgets('local files should be files on non-web', (WidgetTester tester) async {
+    _testImageWidgets('local files should be files on non-web', (WidgetTester tester) async {
       const String data = '![alt](http.png)';
       await tester.pumpWidget(boilerplate(const Markdown(data: data)));
 
@@ -81,7 +76,7 @@ void defineTests() {
       expect(image.image is FileImage, isTrue);
     }, skip: kIsWeb || isLinux);
 
-    testWidgets('local files should be network on web', (WidgetTester tester) async {
+    _testImageWidgets('local files should be network on web', (WidgetTester tester) async {
       const String data = '![alt](http.png)';
       await tester.pumpWidget(boilerplate(const Markdown(data: data)));
 
@@ -89,9 +84,9 @@ void defineTests() {
       final Image image = widgets.firstWhere((Widget widget) => widget is Image) as Image;
 
       expect(image.image is NetworkImage, isTrue);
-    }, skip: !kIsWeb || !isLinux);
+    }, skip: !kIsWeb);
 
-    testWidgets(
+    _testImageWidgets(
       'should work with resources',
       (WidgetTester tester) async {
         TestWidgetsFlutterBinding.ensureInitialized();
@@ -137,7 +132,7 @@ void defineTests() {
       experimentalLeakTesting: LeakTesting.settings.withIgnored(classes: <String>['Image']),
     );
 
-    testWidgets('should work with local image files', (WidgetTester tester) async {
+    _testImageWidgets('should work with local image files', (WidgetTester tester) async {
       const String data = '![alt](img.png#50x50)';
       await tester.pumpWidget(boilerplate(const Markdown(data: data)));
 
@@ -148,7 +143,7 @@ void defineTests() {
       expect(image.height, 50);
     }, skip: kIsWeb || isLinux);
 
-    testWidgets('should show properly next to text', (WidgetTester tester) async {
+    _testImageWidgets('should show properly next to text', (WidgetTester tester) async {
       const String data = 'Hello ![alt](img#50x50)';
       await tester.pumpWidget(boilerplate(const Markdown(data: data)));
 
@@ -156,15 +151,9 @@ void defineTests() {
       final TextSpan textSpan = text.textSpan! as TextSpan;
       expect(textSpan.text, 'Hello ');
       expect(textSpan.style, isNotNull);
-
-      // Unmount and drop the cached completer so the ImageStreamCompleterHandle
-      // is released before leak tracking checks tearDownAll.
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump();
-      imageCache.clear();
     });
 
-    testWidgets('should work when nested in a link', (WidgetTester tester) async {
+    _testImageWidgets('should work when nested in a link', (WidgetTester tester) async {
       final List<String> tapTexts = <String>[];
       final List<String?> tapResults = <String?>[];
       const String data = '[![alt](https://img#50x50)](href)';
@@ -189,7 +178,7 @@ void defineTests() {
       expect(tapResults, everyElement('href'));
     });
 
-    testWidgets('should work when nested in a link with text', (WidgetTester tester) async {
+    _testImageWidgets('should work when nested in a link with text', (WidgetTester tester) async {
       final List<String> tapTexts = <String>[];
       final List<String?> tapResults = <String?>[];
       const String data = '[Text before ![alt](https://img#50x50) text after](href)';
@@ -231,7 +220,7 @@ void defineTests() {
       expect(tapResults, everyElement('href'));
     });
 
-    testWidgets('should work alongside different links', (WidgetTester tester) async {
+    _testImageWidgets('should work alongside different links', (WidgetTester tester) async {
       final List<String> tapTexts = <String>[];
       final List<String?> tapResults = <String?>[];
       const String data = '[Link before](firstHref)[![alt](https://img#50x50)](imageHref)[link after](secondHref)';
@@ -274,7 +263,7 @@ void defineTests() {
       expect(tapResults, <String>['firstHref', 'imageHref', 'secondHref']);
     });
 
-    testWidgets('should gracefully handle image URLs with empty scheme', (WidgetTester tester) async {
+    _testImageWidgets('should gracefully handle image URLs with empty scheme', (WidgetTester tester) async {
       const String data = '![alt](://img#x50)';
       await tester.pumpWidget(boilerplate(const Markdown(data: data)));
 
@@ -282,7 +271,7 @@ void defineTests() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('should gracefully handle image URLs with invalid scheme', (WidgetTester tester) async {
+    _testImageWidgets('should gracefully handle image URLs with invalid scheme', (WidgetTester tester) async {
       const String data = '![alt](ttps://img#x50)';
       await tester.pumpWidget(boilerplate(const Markdown(data: data)));
 
@@ -300,7 +289,7 @@ void defineTests() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('should gracefully handle width parsing failures', (WidgetTester tester) async {
+    _testImageWidgets('should gracefully handle width parsing failures', (WidgetTester tester) async {
       const String data = '![alt](https://img#x50)';
       await tester.pumpWidget(boilerplate(const Markdown(data: data)));
 
@@ -311,7 +300,7 @@ void defineTests() {
       expect(image.height, 50);
     });
 
-    testWidgets('should gracefully handle height parsing failures', (WidgetTester tester) async {
+    _testImageWidgets('should gracefully handle height parsing failures', (WidgetTester tester) async {
       const String data = ' ![alt](https://img#50x)';
       await tester.pumpWidget(boilerplate(const Markdown(data: data)));
 
@@ -320,16 +309,9 @@ void defineTests() {
       expect(networkImage.url, 'https://img');
       expect(image.width, 50);
       expect(image.height, null);
-
-      // The NetworkImage never resolves, so the widget holds an
-      // ImageStreamCompleterHandle until it is disposed. Unmount and drop the
-      // cached completer to release it.
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump();
-      imageCache.clear();
     });
 
-    testWidgets(
+    _testImageWidgets(
       'custom image builder',
       (WidgetTester tester) async {
         const String data = '![alt](https://img.png)';
@@ -370,12 +352,6 @@ void defineTests() {
           find.byType(Container),
           matchesGoldenFile('assets/images/golden/image_test/custom_builder_asset_logo.png'),
         );
-        // Unmount the widget tree and clear cached/live image handles before
-        // the final pump so CachedImage.disposeHandle callbacks run.
-        await tester.pumpWidget(const SizedBox.shrink());
-        imageCache.clear();
-        imageCache.clearLiveImages();
-        await tester.pump();
       },
       skip: !kGoldensEnabled, // Goldens need --dart-define=GOLDENS=true.
       // Scoped suppression for the NativeCodec.getNextFrame decoded-frame GC
@@ -383,4 +359,30 @@ void defineTests() {
       experimentalLeakTesting: LeakTesting.settings.withIgnored(classes: <String>['Image']),
     );
   });
+}
+
+/// Runs a widget test and unmounts the widget tree plus clears cached/live
+/// image handles inside the test callback before `testWidgets` runs its
+/// leak-tracking teardown.
+void _testImageWidgets(
+  String description,
+  WidgetTesterCallback callback, {
+  bool skip = false,
+  LeakTesting? experimentalLeakTesting,
+}) {
+  testWidgets(
+    description,
+    (WidgetTester tester) async {
+      try {
+        await callback(tester);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        imageCache.clear();
+        imageCache.clearLiveImages();
+        await tester.pump();
+      }
+    },
+    skip: skip,
+    experimentalLeakTesting: experimentalLeakTesting,
+  );
 }
