@@ -701,10 +701,17 @@ class MarkdownStyleSheet {
   ///
   /// When null (the default), each text block derives a [StrutStyle] from its
   /// own [TextStyle] (preserving consistent line heights across font weights).
+  ///
+  /// When non-null, this [StrutStyle] applies to every text block (including
+  /// headings, blockquotes, and list items) and replaces the widget-level
+  /// `forceStrutHeight` setting — except blocks containing a [WidgetSpan] still
+  /// never force strut height so inline widgets can expand their lines.
+  ///
   /// Pass [StrutStyle.disabled] to omit the generated [StrutStyle] so
   /// [DefaultTextHeightBehavior] and [TextStyle.leadingDistribution] behave
-  /// identically to [Text.rich], or pass a custom [StrutStyle] to enforce a
-  /// minimum line height across scripts.
+  /// identically to [Text.rich]. To enforce a minimum line height across mixed
+  /// scripts (#109) without clipping taller runs or headings, pass a custom
+  /// [StrutStyle] with `forceStrutHeight: false` (the default).
   final StrutStyle? strutStyle;
 
   /// A [Map] from element name to the corresponding [TextStyle] object.

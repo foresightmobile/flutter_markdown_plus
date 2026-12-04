@@ -176,13 +176,28 @@ Trailing paragraph.''';
       expect(whitespacePlainText, 'Hello\nworld\n\nNext paragraph.');
     });
 
-    testWidgets('works with Markdown (ListView)', (WidgetTester tester) async {
-      final String? listViewText = await _selectAllAndGetPlainText(
-        tester,
-        const Markdown(data: '# Heading\n\nBody paragraph.'),
-      );
-      expect(listViewText, 'Heading\n\nBody paragraph.');
-    });
+    for (final bool joinSelectedBlocks in <bool>[true, false]) {
+      testWidgets('scrolling Markdown preserves ListView laziness inside SelectionArea (join=$joinSelectedBlocks)', (
+        WidgetTester tester,
+      ) async {
+        final String longDoc = List<String>.generate(400, (int i) => 'Paragraph $i').join('\n\n');
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                height: 600,
+                child: SelectionArea(
+                  child: Markdown(data: longDoc, joinSelectedBlocks: joinSelectedBlocks),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(RichText).evaluate().length, lessThan(100));
+      });
+    }
 
     testWidgets('works with Markdown(noScroll: true)', (WidgetTester tester) async {
       final String? noScrollText = await _selectAllAndGetPlainText(
@@ -192,20 +207,24 @@ Trailing paragraph.''';
       expect(noScrollText, 'Heading\n\nBody paragraph.');
     });
 
-    testWidgets('joinSelectedBlocks: false restores raw SelectionArea concatenation', (WidgetTester tester) async {
+    testWidgets('joinSelectedBlocks: false restores raw SelectionArea concatenation without wrapping', (
+      WidgetTester tester,
+    ) async {
       final String? plainText = await _selectAllAndGetPlainText(
         tester,
         const MarkdownBody(joinSelectedBlocks: false, data: 'First paragraph.\n\nSecond paragraph.'),
       );
 
       expect(plainText, 'First paragraph.Second paragraph.');
+      // Only SelectionArea's root SelectionContainer + the 2 Text.rich containers exist (no extra wrapper).
+      expect(find.byType(SelectionContainer), findsNWidgets(3));
     });
 
-    testWidgets('toggling joinSelectedBlocks and updating data on mounted MarkdownBody updates copy output', (
+    testWidgets('toggling joinSelectedBlocks to false and updating data on mounted MarkdownBody updates copy output', (
       WidgetTester tester,
     ) async {
       SelectedContent? content;
-      bool join = false;
+      bool join = true;
       String markdownData = 'First paragraph.\n\nSecond paragraph.';
       late StateSetter update;
 
@@ -229,12 +248,6 @@ Trailing paragraph.''';
       final SelectableRegionState region = tester.state<SelectableRegionState>(find.byType(SelectableRegion));
       region.selectAll();
       await tester.pump();
-      expect(content?.plainText, 'First paragraph.Second paragraph.');
-
-      update(() => join = true);
-      await tester.pumpAndSettle();
-      region.selectAll();
-      await tester.pump();
       expect(content?.plainText, 'First paragraph.\n\nSecond paragraph.');
 
       update(() => markdownData = 'Alpha\n\nBeta');
@@ -242,6 +255,13 @@ Trailing paragraph.''';
       region.selectAll();
       await tester.pump();
       expect(content?.plainText, 'Alpha\n\nBeta');
+
+      update(() => join = false);
+      await tester.pumpAndSettle();
+      expect(find.byType(SelectionContainer), findsNWidgets(3));
+      region.selectAll();
+      await tester.pump();
+      expect(content?.plainText, 'AlphaBeta');
     });
 
     testWidgets('does not wrap or affect selectable: true or non-SelectionArea rendering', (WidgetTester tester) async {

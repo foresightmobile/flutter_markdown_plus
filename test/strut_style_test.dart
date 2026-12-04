@@ -5,8 +5,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:markdown/markdown.dart' as md;
 
 import 'utils.dart';
+
+class _TallSyntax extends md.InlineSyntax {
+  _TallSyntax() : super('TALL');
+
+  @override
+  bool onMatch(md.InlineParser parser, Match match) {
+    parser.addNode(md.Element.text('tall', ''));
+    return true;
+  }
+}
+
+class _TallBuilder extends MarkdownElementBuilder {
+  @override
+  Widget visitElementAfterWithContext(
+    BuildContext context,
+    md.Element element,
+    TextStyle? preferredStyle,
+    TextStyle? parentStyle,
+  ) {
+    return const Text.rich(
+      WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: SizedBox(key: ValueKey<String>('tall'), width: 24, height: 80),
+      ),
+    );
+  }
+}
 
 void main() => defineTests();
 
@@ -209,6 +237,51 @@ void defineTests() {
       }
     });
 
+    testWidgets('custom StrutStyle with forceStrutHeight: true never clips inline WidgetSpan (#149)', (
+      WidgetTester tester,
+    ) async {
+      const StrutStyle forcedCustom = StrutStyle(
+        fontFamily: 'Roboto',
+        fontSize: 12,
+        height: 1.5,
+        leadingDistribution: TextLeadingDistribution.even,
+        forceStrutHeight: true,
+      );
+
+      for (final bool selectable in <bool>[false, true]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: MarkdownBody(
+                key: ValueKey<bool>(selectable),
+                data: 'Before TALL after',
+                selectable: selectable,
+                styleSheet: MarkdownStyleSheet(p: const TextStyle(fontSize: 12, height: 1.5), strutStyle: forcedCustom),
+                inlineSyntaxes: <md.InlineSyntax>[_TallSyntax()],
+                builders: <String, MarkdownElementBuilder>{'tall': _TallBuilder()},
+              ),
+            ),
+          ),
+        );
+
+        final Finder paragraph = find.byWidgetPredicate(
+          (Widget w) => selectable
+              ? w is SelectableText && (w.textSpan?.toPlainText() ?? '').startsWith('Before')
+              : w is Text && (w.textSpan?.toPlainText() ?? '').startsWith('Before'),
+        );
+        expect(paragraph, findsOneWidget);
+        final StrutStyle applied = selectable
+            ? tester.widget<SelectableText>(paragraph).strutStyle!
+            : tester.widget<Text>(paragraph).strutStyle!;
+        expect(applied.forceStrutHeight, isFalse);
+        expect(applied.fontFamily, 'Roboto');
+        expect(applied.fontSize, 12);
+        expect(applied.height, 1.5);
+        expect(applied.leadingDistribution, TextLeadingDistribution.even);
+        expect(tester.getSize(paragraph).height, greaterThanOrEqualTo(80));
+      }
+    });
+
     test('MarkdownStyleSheet equality, hashCode, copyWith, and merge handle strutStyle', () {
       const StrutStyle strutA = StrutStyle(fontSize: 16, height: 1.4);
       const StrutStyle strutB = StrutStyle(fontSize: 18, height: 1.6);
@@ -222,6 +295,7 @@ void defineTests() {
       expect(a1, equals(a2));
       expect(a1.hashCode, equals(a2.hashCode));
       expect(a1, isNot(equals(b)));
+      expect(a1.hashCode, isNot(equals(b.hashCode)));
       expect(disabled, isNot(equals(none)));
 
       expect(none.copyWith(strutStyle: strutA).strutStyle, equals(strutA));
