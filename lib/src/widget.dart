@@ -348,9 +348,14 @@ abstract class MarkdownWidget extends StatefulWidget {
   /// Whether multi-block selections inside an ancestor [SelectionArea] insert
   /// whitespace/newline separators between blocks on copy.
   ///
-  /// Defaults to true when [selectable] is false and a [SelectionRegistrar] is
-  /// present in the context, working around `flutter/flutter#104548`. Set to
-  /// false to preserve raw [SelectionArea] concatenation.
+  /// Defaults to true. Has an effect when [selectable] is false and an
+  /// enclosing [SelectionArea] or [SelectionRegistrar] is present.
+  ///
+  /// For scrolling [Markdown] (`noScroll: false`), Flutter's [Scrollable]
+  /// manages selection with its internal delegate to preserve lazy viewport
+  /// building, so separator joining applies to [MarkdownBody] and
+  /// `Markdown(noScroll: true)`. Set to false to restore raw [SelectionArea]
+  /// concatenation without wrapping the widget tree in a [SelectionContainer].
   final bool joinSelectedBlocks;
 
   /// Subclasses should override this function to display the given children,
@@ -377,7 +382,8 @@ class _MarkdownWidgetState extends State<MarkdownWidget> implements MarkdownBuil
     super.didUpdateWidget(oldWidget);
     if (widget.data != oldWidget.data ||
         widget.styleSheet != oldWidget.styleSheet ||
-        widget.forceStrutHeight != oldWidget.forceStrutHeight) {
+        widget.forceStrutHeight != oldWidget.forceStrutHeight ||
+        widget.joinSelectedBlocks != oldWidget.joinSelectedBlocks) {
       _parseMarkdown();
     }
   }
@@ -466,10 +472,11 @@ class _MarkdownWidgetState extends State<MarkdownWidget> implements MarkdownBuil
     final Widget content = widget.build(context, _children);
     final bool shouldWrapRoot =
         !widget.selectable &&
+        widget.joinSelectedBlocks &&
         (widget is! Markdown || (widget as Markdown).noScroll) &&
         SelectionContainer.maybeOf(context) != null;
     if (shouldWrapRoot) {
-      return _MarkdownSelectionContainer(joinSelectedBlocks: widget.joinSelectedBlocks, child: content);
+      return _MarkdownSelectionContainer(child: content);
     }
     return content;
   }
@@ -607,24 +614,12 @@ class Markdown extends MarkdownWidget {
       }
       return Column(children: childrenWithPadding);
     }
-    final bool wrapInsideListView = !selectable && SelectionContainer.maybeOf(context) != null;
     return ListView(
       padding: padding,
       controller: controller,
       physics: physics,
       shrinkWrap: shrinkWrap,
-      children: wrapInsideListView
-          ? <Widget>[
-              _MarkdownSelectionContainer(
-                joinSelectedBlocks: joinSelectedBlocks,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: children!,
-                ),
-              ),
-            ]
-          : children!,
+      children: children!,
     );
   }
 }
@@ -662,9 +657,8 @@ abstract class MarkdownPaddingBuilder {
 }
 
 class _MarkdownSelectionContainer extends StatefulWidget {
-  const _MarkdownSelectionContainer({required this.joinSelectedBlocks, required this.child});
+  const _MarkdownSelectionContainer({required this.child});
 
-  final bool joinSelectedBlocks;
   final Widget child;
 
   @override
@@ -672,17 +666,7 @@ class _MarkdownSelectionContainer extends StatefulWidget {
 }
 
 class _MarkdownSelectionContainerState extends State<_MarkdownSelectionContainer> {
-  late final _NewlineJoiningSelectionDelegate _delegate = _NewlineJoiningSelectionDelegate(
-    joinSelectedBlocks: widget.joinSelectedBlocks,
-  );
-
-  @override
-  void didUpdateWidget(_MarkdownSelectionContainer oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.joinSelectedBlocks != oldWidget.joinSelectedBlocks) {
-      _delegate.joinSelectedBlocks = widget.joinSelectedBlocks;
-    }
-  }
+  final _NewlineJoiningSelectionDelegate _delegate = _NewlineJoiningSelectionDelegate();
 
   @override
   void dispose() {
@@ -697,10 +681,6 @@ class _MarkdownSelectionContainerState extends State<_MarkdownSelectionContainer
 }
 
 class _NewlineJoiningSelectionDelegate extends StaticSelectionContainerDelegate {
-  _NewlineJoiningSelectionDelegate({required this.joinSelectedBlocks});
-
-  bool joinSelectedBlocks;
-
   static bool _startsWithWhitespace(String text) {
     if (text.isEmpty) {
       return false;
@@ -711,9 +691,6 @@ class _NewlineJoiningSelectionDelegate extends StaticSelectionContainerDelegate 
 
   @override
   SelectedContent? getSelectedContent() {
-    if (!joinSelectedBlocks) {
-      return super.getSelectedContent();
-    }
     final List<({Selectable selectable, SelectedContent content})> parts =
         <({Selectable selectable, SelectedContent content})>[
           for (final Selectable selectable in selectables)

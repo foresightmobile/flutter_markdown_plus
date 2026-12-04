@@ -1024,6 +1024,20 @@ class MarkdownBuilder implements md.NodeVisitor {
       return selectable ? StrutStyle.disabled : null;
     }
     if (configured != null) {
+      if (configured.forceStrutHeight == true && _hasWidgetSpan(text)) {
+        return StrutStyle(
+          fontFamily: configured.fontFamily,
+          fontFamilyFallback: configured.fontFamilyFallback,
+          fontSize: configured.fontSize,
+          height: configured.height,
+          leadingDistribution: configured.leadingDistribution,
+          leading: configured.leading,
+          fontWeight: configured.fontWeight,
+          fontStyle: configured.fontStyle,
+          forceStrutHeight: false,
+          debugLabel: configured.debugLabel,
+        );
+      }
       return configured;
     }
     if (baseStyle == null) {
