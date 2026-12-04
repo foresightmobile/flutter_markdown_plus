@@ -64,6 +64,7 @@ class MarkdownStyleSheet {
     this.blockquoteAlign = WrapAlignment.start,
     this.codeblockAlign = WrapAlignment.start,
     this.superscriptFontFeatureTag,
+    this.strutStyle,
     @Deprecated('Use textScaler instead.') this.textScaleFactor,
     TextScaler? textScaler,
   }) : assert(
@@ -370,6 +371,7 @@ class MarkdownStyleSheet {
     WrapAlignment? blockquoteAlign,
     WrapAlignment? codeblockAlign,
     String? superscriptFontFeatureTag,
+    StrutStyle? strutStyle,
     @Deprecated('Use textScaler instead.') double? textScaleFactor,
     TextScaler? textScaler,
   }) {
@@ -437,6 +439,7 @@ class MarkdownStyleSheet {
       blockquoteAlign: blockquoteAlign ?? this.blockquoteAlign,
       codeblockAlign: codeblockAlign ?? this.codeblockAlign,
       superscriptFontFeatureTag: superscriptFontFeatureTag ?? this.superscriptFontFeatureTag,
+      strutStyle: strutStyle ?? this.strutStyle,
       textScaler: newTextScaler,
       textScaleFactor: nextTextScaleFactor,
     );
@@ -505,6 +508,7 @@ class MarkdownStyleSheet {
       codeblockAlign: other.codeblockAlign,
       textScaleFactor: other.textScaleFactor,
       superscriptFontFeatureTag: other.superscriptFontFeatureTag,
+      strutStyle: other.strutStyle,
       // Only one of textScaler and textScaleFactor can be passed. If
       // other.textScaleFactor is non-null, then the sheet was created with a
       // textScaleFactor and the textScaler was derived from that, so should be
@@ -693,6 +697,23 @@ class MarkdownStyleSheet {
   /// feature to create superscript in footnotes.
   final String? superscriptFontFeatureTag;
 
+  /// The [StrutStyle] to use for textual elements.
+  ///
+  /// When null (the default), each text block derives a [StrutStyle] from its
+  /// own [TextStyle] (preserving consistent line heights across font weights).
+  ///
+  /// When non-null, this [StrutStyle] applies to every text block (including
+  /// headings, blockquotes, and list items) and replaces the widget-level
+  /// `forceStrutHeight` setting — except blocks containing a [WidgetSpan] still
+  /// never force strut height so inline widgets can expand their lines.
+  ///
+  /// Pass [StrutStyle.disabled] to omit the generated [StrutStyle] so
+  /// [DefaultTextHeightBehavior] and [TextStyle.leadingDistribution] behave
+  /// identically to [Text.rich]. To enforce a minimum line height across mixed
+  /// scripts (#109) without clipping taller runs or headings, pass a custom
+  /// [StrutStyle] with `forceStrutHeight: false` (the default).
+  final StrutStyle? strutStyle;
+
   /// A [Map] from element name to the corresponding [TextStyle] object.
   Map<String, TextStyle?> get styles => _styles;
   Map<String, TextStyle?> _styles;
@@ -761,6 +782,7 @@ class MarkdownStyleSheet {
         other.blockquoteAlign == blockquoteAlign &&
         other.codeblockAlign == codeblockAlign &&
         other.superscriptFontFeatureTag == superscriptFontFeatureTag &&
+        other.strutStyle == strutStyle &&
         other.textScaler == textScaler;
   }
 
@@ -824,6 +846,7 @@ class MarkdownStyleSheet {
       textScaler,
       textScaleFactor,
       superscriptFontFeatureTag,
+      strutStyle,
     ]);
   }
 }

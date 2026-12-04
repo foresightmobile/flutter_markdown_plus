@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -221,6 +222,7 @@ abstract class MarkdownWidget extends StatefulWidget {
     this.fitContent = false,
     this.listItemCrossAxisAlignment = MarkdownListItemCrossAxisAlignment.baseline,
     this.softLineBreak = false,
+    this.joinSelectedBlocks = true,
   });
 
   /// The Markdown to display.
@@ -343,6 +345,19 @@ abstract class MarkdownWidget extends StatefulWidget {
   /// specification on soft line breaks when lines of text are joined.
   final bool softLineBreak;
 
+  /// Whether multi-block selections inside an ancestor [SelectionArea] insert
+  /// whitespace/newline separators between blocks on copy.
+  ///
+  /// Defaults to true. Has an effect when [selectable] is false and an
+  /// enclosing [SelectionArea] or [SelectionRegistrar] is present.
+  ///
+  /// For scrolling [Markdown] (`noScroll: false`), Flutter's [Scrollable]
+  /// manages selection with its internal delegate to preserve lazy viewport
+  /// building, so separator joining applies to [MarkdownBody] and
+  /// `Markdown(noScroll: true)`. Set to false to restore raw [SelectionArea]
+  /// concatenation without wrapping the widget tree in a [SelectionContainer].
+  final bool joinSelectedBlocks;
+
   /// Subclasses should override this function to display the given children,
   /// which are the parsed representation of [data].
   @protected
@@ -367,7 +382,8 @@ class _MarkdownWidgetState extends State<MarkdownWidget> implements MarkdownBuil
     super.didUpdateWidget(oldWidget);
     if (widget.data != oldWidget.data ||
         widget.styleSheet != oldWidget.styleSheet ||
-        widget.forceStrutHeight != oldWidget.forceStrutHeight) {
+        widget.forceStrutHeight != oldWidget.forceStrutHeight ||
+        widget.joinSelectedBlocks != oldWidget.joinSelectedBlocks) {
       _parseMarkdown();
     }
   }
@@ -452,7 +468,18 @@ class _MarkdownWidgetState extends State<MarkdownWidget> implements MarkdownBuil
   }
 
   @override
-  Widget build(BuildContext context) => widget.build(context, _children);
+  Widget build(BuildContext context) {
+    final Widget content = widget.build(context, _children);
+    final bool shouldWrapRoot =
+        !widget.selectable &&
+        widget.joinSelectedBlocks &&
+        (widget is! Markdown || (widget as Markdown).noScroll) &&
+        SelectionContainer.maybeOf(context) != null;
+    if (shouldWrapRoot) {
+      return _MarkdownSelectionContainer(child: content);
+    }
+    return content;
+  }
 }
 
 /// A non-scrolling widget that parses and displays Markdown.
@@ -491,6 +518,7 @@ class MarkdownBody extends MarkdownWidget {
     this.shrinkWrap = true,
     super.fitContent = true,
     super.softLineBreak,
+    super.joinSelectedBlocks,
   });
 
   /// If [shrinkWrap] is `true`, [MarkdownBody] will take the minimum height
@@ -550,6 +578,7 @@ class Markdown extends MarkdownWidget {
     this.shrinkWrap = false,
     this.noScroll = false,
     super.softLineBreak,
+    super.joinSelectedBlocks,
   });
 
   /// The amount of space by which to inset the children.
@@ -625,4 +654,105 @@ abstract class MarkdownPaddingBuilder {
 
   /// Called when a widget node has been rendering and need tag padding.
   EdgeInsets getPadding() => EdgeInsets.zero;
+}
+
+class _MarkdownSelectionContainer extends StatefulWidget {
+  const _MarkdownSelectionContainer({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_MarkdownSelectionContainer> createState() => _MarkdownSelectionContainerState();
+}
+
+class _MarkdownSelectionContainerState extends State<_MarkdownSelectionContainer> {
+  final _NewlineJoiningSelectionDelegate _delegate = _NewlineJoiningSelectionDelegate();
+
+  @override
+  void dispose() {
+    _delegate.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SelectionContainer(delegate: _delegate, child: widget.child);
+  }
+}
+
+class _NewlineJoiningSelectionDelegate extends StaticSelectionContainerDelegate {
+  static bool _startsWithWhitespace(String text) {
+    if (text.isEmpty) {
+      return false;
+    }
+    final int unit = text.codeUnitAt(0);
+    return unit == 0x20 || unit == 0x09 || unit == 0x0A || unit == 0x0D;
+  }
+
+  @override
+  SelectedContent? getSelectedContent() {
+    final List<({Selectable selectable, SelectedContent content})> parts =
+        <({Selectable selectable, SelectedContent content})>[
+          for (final Selectable selectable in selectables)
+            if (selectable.getSelectedContent() case final SelectedContent content)
+              (selectable: selectable, content: content),
+        ];
+    if (parts.isEmpty) {
+      return null;
+    }
+
+    final StringBuffer buffer = StringBuffer();
+    Rect? previousRect;
+    bool hasNonEmptyContent = false;
+    bool endsWithNewline = false;
+    bool endsWithSpace = false;
+
+    for (final ({Selectable selectable, SelectedContent content}) part in parts) {
+      final String text = part.content.plainText;
+      if (text.isEmpty) {
+        continue;
+      }
+
+      Rect? firstRect;
+      Rect? lastRect;
+      final List<Rect> boxes = part.selectable.boundingBoxes;
+      if (boxes.isNotEmpty) {
+        final Matrix4 transform = part.selectable.getTransformTo(null);
+        firstRect = MatrixUtils.transformRect(transform, boxes.first);
+        lastRect = MatrixUtils.transformRect(transform, boxes.last);
+      }
+
+      if (hasNonEmptyContent && previousRect != null && firstRect != null) {
+        final double minLineHeight = math.min(previousRect.height, firstRect.height);
+        final double lineOverlapTolerance = (minLineHeight * 0.2).clamp(2.0, 8.0);
+        final double paragraphGapThreshold = (minLineHeight * 0.25).clamp(4.0, 6.0);
+
+        if (firstRect.top >= previousRect.bottom - lineOverlapTolerance) {
+          if (!endsWithNewline && !text.startsWith('\n')) {
+            final double verticalGap = firstRect.top - previousRect.bottom;
+            buffer.write(verticalGap > paragraphGapThreshold ? '\n\n' : '\n');
+          }
+        } else {
+          final double horizontalTolerance = math.max(1.0, minLineHeight * 0.05);
+          final bool horizontallyAdjacent =
+              firstRect.left > previousRect.right - horizontalTolerance ||
+              previousRect.left > firstRect.right - horizontalTolerance;
+          if (horizontallyAdjacent && !endsWithSpace && !endsWithNewline && !_startsWithWhitespace(text)) {
+            buffer.write(' ');
+          }
+        }
+      }
+
+      buffer.write(text);
+      hasNonEmptyContent = true;
+      final int lastUnit = text.codeUnitAt(text.length - 1);
+      endsWithNewline = lastUnit == 0x0A || lastUnit == 0x0D;
+      endsWithSpace = lastUnit == 0x20 || lastUnit == 0x09;
+      if (lastRect != null) {
+        previousRect = lastRect;
+      }
+    }
+
+    return SelectedContent(plainText: buffer.toString());
+  }
 }
