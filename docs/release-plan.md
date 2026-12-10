@@ -4,13 +4,15 @@
 release. It records what has been decided, in what order, and what "done" looks like for each item.
 Everything here is a decision or a measurement; where the two differ it says which.
 
-- **Status:** decisions made 25 Nov 2026. **Already done:** #190 filed as a Work Item, and this
-  document landed on `main` (#188, #191). **Nothing in §3 or §4 has been actioned yet** — no issue
-  has been closed and no fix has been written.
+- **Status:** updated **10 Dec 2026**.
+  - **Shipped:** `flutter_markdown_plus 1.1.0` (`v1.1.0`, `6a230d9`, `#165` closed) and `flutter_markdown_plus_latex 1.1.0` (`v1.1.0`, `3586dfb`, `#17` closed) published on pub.dev.
+  - **Landed since 25 Nov 2026:** `#190` (`PR #198`), `#158–#161` (`PR #199`), `#162/#163` (`PR #197`), `#175` (`PR #178`), `#176` (`PR #204`), `#181` (`PR #205`), and `#179` (`PR #200`).
+  - **In flight:** Draft PR `#208` (`1.1.1`) and Draft PR `#209` (`1.2.0`) are open; `#210` tracks the approved `2.0.0` `material_ui` / `cupertino_ui` dual-support migration.
+  - **Closed:** 12 verified `1.0.x`/`1.1.0` fixed issues (§3.2, alongside `#62` and `#72` closed 30 Nov) plus superseded PR `#145`.
+  - **Remaining:** §3.1 fixes (`#82` in `#208`, `#121` in `1.2.0`), §3.3 won't-fix/stale/docs closures, and §4 labelling.
 - **Scope:** release train, issue closures, what to adopt from the community fork, and the
   `material_ui` migration.
-- **Deep-dive evidence** lives in the local-only `docs/` directory of a working checkout (it is
-  gitignored on purpose — it names internal tooling). This file is the action list and stands alone.
+- **Standalone plan:** this file is the public action list and stands alone.
 
 ---
 
@@ -18,31 +20,24 @@ Everything here is a decision or a measurement; where the two differ it says whi
 
 | Release | Contents | Gate |
 | --- | --- | --- |
-| **1.1.0** | Already in flight. The current open PRs (#150, #153, #147) plus the landed fixes since 1.0.12. | Spec A R36 merge freeze: **do not merge #145, #150, #153 until 1.1.0 stable is tagged.** Ship `1.1.0-dev.1`, soak, then stable. |
-| **1.1.x** | Small fixes and the issue closures in §3. Anything that does not change the public API or raise the floor. | Patch-level: no API change, no floor change. |
-| **1.2.0** | Additive features that change behaviour or add API — `forceStrutHeight` opt-out is the model. | Minor: additive API allowed. Floor unchanged. |
-| **2.0.0 / next major** | The `material_ui` migration (§6). This is the only item that justifies a major. | Requires an explicit floor decision first. |
+| **1.1.0** | **Shipped (10 Dec 2026)** (`v1.1.0`, `6a230d9`, `#165` closed; `flutter_markdown_plus_latex 1.1.0`, `v1.1.0`, `3586dfb`, `#17` closed). Landed `#190` (`PR #198`), `#158–#161` (`PR #199`), `#162/#163` (`PR #197`), `#175` (`PR #178`), `#176` (`PR #204`), `#181` (`PR #205`), and `#179` (`PR #200`). | **Shipped; `1.1.0` merge freeze lifted.** |
+| **1.1.1** | Strictly patch-safe fixes: `#82`, `#180`/`#185`, and `#203` in Draft PR `#208` (plus issue closures in §3). No link-colour change (`#121` moved to `1.2.0`). | Patch-level: no API change, no floor change. |
+| **1.2.0** | Additive features on the `>=3.35.0` floor: Draft PR `#209` (`#172`/`#109` `StrutStyle` control + `#146` `SelectionArea` separators), `#121` (dark-theme link colour `theme.colorScheme.primary`, moved from `1.1.1` because it changes default Material 3 link colour and requires `formatting.png` regeneration), plus community PRs `#147` and `#148` (and LaTeX PRs `#14` and `#12`). | Minor: additive API allowed. Floor unchanged (`>=3.35.0`). |
+| **2.0.0** | Approved dual-support additive `material_ui` / `cupertino_ui` migration tracked in `#210` (building on `#150` + `#153`, superseding `#145`, preserving `fromTheme(ThemeData)` until `3.0.0`). | Major: raises Compatibility Floor to `flutter: ">=3.47.0"` / `sdk: ^3.13.0` (`1.1.x` remains on `>=3.35.0`). |
 
-**Rule that governs all of them:** the example's `flutter:` floor must not exceed the declared
-Compatibility Floor. A patch release must not raise the floor.
+**Rules that govern all of them:**
+- The example's `flutter:` floor must not exceed the declared Compatibility Floor. A patch or minor release on `1.x` must not raise the floor.
+- **Triage policy until `2.0.0` ships:** defer fixing newly raised public issues until `2.0.0` ships (acknowledge receipt, close verified fixes, request missing repro info).
 
 ---
 
 ## 2. Recommended order of work
 
-1. **Land 1.1.0.** It unblocks the merge freeze and the Material UI work.
-2. **Take the `test/image_test.dart` fixes — [#190](https://github.com/foresightmobile/flutter_markdown_plus/issues/190).**
-   Two lines, already found and verified elsewhere (§5.2). Cheapest item on this list and it quiets
-   leak-tracker noise we already chase. Do it first.
-3. **Two small fixes that close two issues outright** (§3.1) — #82 and #121, both one-file changes
-   with tests.
-4. **Close the already-fixed issues** (§3.2) — no code, just disposition comments naming the version.
-5. **Close the agreed won't-fix set** (§3.3).
-6. **Leave the contested four open** (§4) and give them a label so they stop looking abandoned.
-7. **Open a work item for the `material_ui` migration** (§6) — it is the only long-lead item and it
-   should not be discovered late.
-
-Steps 2–6 are cheap and make the tracker look maintained, which is the point.
+1. **`1.1.0` — Shipped (10 Dec 2026).** Merge freeze lifted; `1.1.1`, `1.2.0`, and `2.0.0` are unblocked. `#190` (`PR #198`) is already landed and closed.
+2. **Ship `1.1.1` (Draft PR `#208`).** Patch-safe fixes (`#82`, `#180`/`#185`, `#203`) with no API or floor changes.
+3. **Ship `1.2.0` (Draft PR `#209` + `#121` + `#147`/`#148`).** Additive features on the `>=3.35.0` floor: `#172`/`#109` (`StrutStyle` control), `#146` (`SelectionArea` separators), `#121` (dark-theme link colour with `formatting.png` regeneration on pinned CI), plus community PRs `#147` and `#148` (and LaTeX PRs `#14` and `#12`).
+4. **Close the remaining §3.3 won't-fix / stale / docs-backed items and label §4 contested four** (`a11y`, `platform: web`, `needs repro`, `feature`). (§3.2 already-fixed issues are already closed.)
+5. **Execute `2.0.0` (`#210` `material_ui` / `cupertino_ui` migration).** Rebase `#150` + `#153`, raise Compatibility Floor to `flutter: ">=3.47.0"` / `sdk: ^3.13.0`, expand widget tests (including nested mixed themes), and coordinate the `flutter_markdown_plus_latex` constraint bump.
 
 ---
 
@@ -50,7 +45,7 @@ Steps 2–6 are cheap and make the tracker look maintained, which is the point.
 
 ### 3.1 Fix and close — two items, both small
 
-**#82 — API documentation points at a non-existent GitHub issue.**
+**#82 — API documentation points at a non-existent GitHub issue.** *Staged in Draft PR `#208` (`1.1.1`).*
 Two stale dartdoc links. `lib/src/widget.dart` around lines 169 and 183 point at
 `github.com/flutter/flutter_markdown_plus/issues/311` and `issues/169`. Both 404: wrong organisation,
 and our tracker has never held 311 issues. Fix by pointing both at
@@ -59,31 +54,37 @@ describe the constraint in prose (better — issue-number links rot).
 *Acceptance:* no `github.com/flutter/` link remains anywhere in `lib/`; a test or an assert is not
 needed, but run `dart doc` and check no 404 target remains.
 
-**#121 — Dark theme support.**
+**#121 — Dark theme support.** *Moved from `1.1.1` to `1.2.0` (changes default Material 3 link colour and requires `formatting.png` golden regeneration on pinned CI).*
 Most colours already derive from `ThemeData`. The remaining gap is one hardcoded link colour:
 `a: const TextStyle(color: Colors.blue)` in `lib/src/style_sheet.dart`, in both `fromTheme` and the
 large variant. `test/style_sheet_test.dart` currently **pins** `Colors.blue`, so the test is asserting
 the bug.
 *Acceptance:* link colour derives from `theme.colorScheme.primary`; the dark-theme test asserts the
 link colour changes between `ThemeData.light()` and `ThemeData.dark()`; the old `expect(..., Colors.blue)`
-assertion is gone.
+assertion is gone; `formatting.png` golden regenerated on pinned CI.
 
 Both are honest "fixed in flutter_markdown_plus" moments with our own tests behind them.
 
-### 3.2 Close as already fixed — seven items, no code
+### 3.2 Closed as already fixed — 14 items, no code
 
-These were fixed in our code in the 1.0.x line and the issues were never closed. Before commenting,
-confirm which release/PR landed the fix and name it. Do not say "fixed recently" — name the version.
+All 14 verified `1.0.x` / `1.1.0` already-fixed issues (`#62` and `#72` closed 30 Nov 2026; the remaining 12 closed with verified version/PR evidence) are **closed**:
 
-| # | Issue | Evidence the fix is in |
-| --- | --- | --- |
-| #46 | Custom builder for `'hr'` not invoked | Fixed before the current HEAD; confirm PR |
-| #48 | Allow aligning table cell content | `MarkdownStyleSheet` align fields + `builder.dart` `_textAlignForBlockTag`, tests in `test/text_alignment_test.dart` |
-| #58 | Inline code blocks break selectable text | Fixed in 1.0.x; confirm PR |
-| #62 | `onSelectionChanged` nullable, `!` without null check | Fixed in 1.0.x; confirm PR |
-| #72 | Assertion for footnotes with latest `markdown` | Fixed and runtime-verified; confirm PR |
-| #81 | `MarkdownBody.shrinkWrap` with single child | Fixed in 1.0.x; confirm PR |
-| #99 | `MarkdownBody` ignores `textAligment` | Property is on `MarkdownStyleSheet` (`textAlign`, `h1Align`…`h6Align`, `tableHeadAlign`), consumed in `builder.dart`. **Caveat:** it is not a `MarkdownBody.textAlign` parameter. If the reporter wanted that spelling, say so explicitly rather than closing as fixed. |
+| # | Issue | Status | Verified evidence |
+| --- | --- | --- | --- |
+| #27 | Already fixed in `1.1.0` | **Closed** | Fixed in `1.1.0`. |
+| #46 | Custom builder for `'hr'` not invoked | **Closed** | Fixed in `1.0.x` (`1.0.8`). |
+| #47 | Already fixed in `0.6.21+1` / `1.0.10` | **Closed** | Fixed in `0.6.21+1` / `1.0.10`. |
+| #48 | Allow aligning table cell content | **Closed** | `MarkdownStyleSheet` align fields + `builder.dart` `_textAlignForBlockTag`, tests in `test/text_alignment_test.dart`. |
+| #49 | Already fixed in `1.0.10` | **Closed** | Fixed in `1.0.10`. |
+| #57 | Duplicate of `#46` | **Closed** | Duplicate of `#46` (`1.0.8`). |
+| #58 | Inline code blocks break selectable text | **Closed** | Fixed in `1.0.x`. |
+| #62 | `onSelectionChanged` nullable, `!` without null check | **Closed** (30 Nov 2026) | Fixed in `1.0.x`. |
+| #71 | Already fixed in `0.6.21+1` / `1.0.10` | **Closed** | Fixed in `0.6.21+1` / `1.0.10`. |
+| #72 | Assertion for footnotes with latest `markdown` | **Closed** (30 Nov 2026) | Fixed and runtime-verified in `1.0.x`. |
+| #73 | Duplicate of `#48` | **Closed** | Duplicate of `#48`. |
+| #81 | `MarkdownBody.shrinkWrap` with single child | **Closed** | Fixed in `1.0.x`. |
+| #95 | Already fixed in `1.0.8` | **Closed** | Fixed in `1.0.8`. |
+| #99 | `MarkdownBody` ignores `textAligment` | **Closed** | Property is on `MarkdownStyleSheet` (`textAlign`, `h1Align`…`h6Align`, `tableHeadAlign`), consumed in `builder.dart`. |
 
 ### 3.3 Close as won't-fix — with our own reasoning
 
@@ -157,61 +158,54 @@ The reasoning must be ours.
 ## 5. Adoption map — what a community fork has already done, per ticket
 
 A community fork of this package (`zuraffa_markdown` on pub.dev) shipped work and published a triage
-of our backlog. Reviewed 25 Nov 2026 against its code, not its README. This section exists so nobody
-re-derives work that is already done: it says, ticket by ticket, whether there is something to take.
+of our backlog. Reviewed **10 Dec 2026** (through `master` `4bfd78a`; pub.dev still at `7.6.2`) against
+its code, not its README. This section exists so nobody re-derives work that is already done: it says,
+ticket by ticket, whether there is something to take.
 
 Position: **thank, do not compete, adopt selectively.**
 
 ### 5.1 Its complete code inventory
 
-Do not go looking for more. It has exactly **three** code changes beyond package renaming and
-`dart format` reflow (its whole diff is 67 files but ~90% is reflow; `builder.dart` has zero semantic
-hunks). All are merged on its own repo:
+Beyond package renaming and `dart format` reflow (its initial diff is 67 files, ~90% reflow), its
+merged PRs on `master` through `4bfd78a` are:
 
 | Its PR | Commit | What |
 | --- | --- | --- |
 | #1 | `c84ef6a` | `material_ui` / `cupertino_ui` support, package rename to 7.6.1 |
 | #2 | `dc31ee9` | `fix: SDK MaterialApp apps keep their own theme` (7.6.2 — fixes a bug its own #1 introduced) |
 | #91 | `2f2555d` | `fix: correct invalid-scheme image test condition and skip leaky test on Linux` |
+| #90 | `46eea9a` | `doc/issue-triage.md` updated (docs only; no code) |
+| #93 | `4bfd78a` | `.zread/wiki/` generated wiki pages (docs only; no code) |
+| #94 | `931b9a2` | Regenerated 3 golden PNGs (`code.png`, `formatting.png`, `tables.png`) for Flutter 3.50.0 (binary PNGs) |
+| #95 | `1478c74` | Base-green repair (`f017fd5` example AGP/Gradle/Kotlin + `pubspec.yaml` sort; `cd81110` in `lib/src/widget.dart` + `test/context_menu_builder_test.dart` + `test/image_test.dart`; `beeb256` / `923561c` in `test/image_test.dart`) |
 
 Everything else is docs (its triage index, README, CHANGELOG). Its 40 "planned" tickets have **no
-code, no branches and no PRs** — only restated symptoms. Branches it has named `feature/*` and
-`claude/*` are **our own history** carried over by the fork (they exist on this repo's remote too);
-they are not its work.
+code, no branches and no PRs** — only restated symptoms. Branches it has named `feature/*` are **our own history** carried over by the fork (they exist on this repo's remote too); they are not its work.
 
-### 5.2 Directly adoptable — verified patch, ready to take
+Notes on PR #95 (`10 Dec 2026` audit):
+- **`cd81110` (`lib/src/widget.dart`):** adds `context.findAncestorWidgetOfExactType<sdk_material.Theme>() != null` to pick `AdaptiveTextSelectionToolbar`. This has a nested-theme bug (it matches an outer SDK `Theme` past a closer `material_ui.Theme`) already avoided by our PR `#153` (`usesMaterialUiLocalizations` + nearest-ancestor lookup). Added as a required test case in `#210`; nothing to adopt.
+- **`923561c` (`test/image_test.dart`):** silences `LeakTesting.settings.withIgnored` file-wide for `ImageStreamCompleterHandle` and `Image` instead of fixing the leak. Our `#203` fix in Draft PR `#208` (`1.1.1`) unmounts the widget tree and clears `imageCache` + `clearLiveImages()` cleanly without suppressing leak tracking — **do not adopt `923561c`**.
 
-**[#190](https://github.com/foresightmobile/flutter_markdown_plus/issues/190) — `test/image_test.dart`
-correctness and Linux leak.** Filed as a Work Item; the acceptance criteria are on the issue.
+### 5.2 Already landed — `#190` (`PR #198`)
 
-Its PR #91 makes two changes. **Both defects are present in our tree right now:**
-
-| Our location | Defect | Its fix |
-| --- | --- | --- |
-| `test/image_test.dart:355` — `if (kIsWeb \|\| isLinux) {` | Wrong. On non-web, an unrecognized scheme is treated as a *file* image and constructing it throws, so no `Image` is created on **any** non-web platform. Linux is not special. The comment above the line already describes the correct behaviour; the condition contradicts it. | Drop the `\|\| isLinux`. |
-| The `'should show properly next to text'` test (opens near `test/image_test.dart:189`) | Has no `skip:`, and on Linux leaks `ImageStreamCompleter` handles — the Flutter leak tracker reports it. Every neighbouring image test already skips on Linux. | Add `skip: isLinux` to its closing. |
-
-*Why it matters to us:* we already chase leak-tracker reports (`fix/golden-test-leak` was about
-exactly this class of noise), and our goldens are platform-gated on the same `isLinux` convention.
-
-*To take it:* two lines, re-derived against our tree — do not cherry-pick, its history is reformatted.
-*Acceptance:* `flutter test test/image_test.dart` passes; the leak tracker stops reporting
-`ImageStreamCompleter` on Linux; the invalid-scheme test's `findsOneWidget` branch is now reachable
-on web only.
+**[Completed in `1.1.0`]** [#190](https://github.com/foresightmobile/flutter_markdown_plus/issues/190)
+(`test/image_test.dart` invalid-scheme condition and Linux leak) landed in `PR #198` and is closed.
+Follow-up leak-tracker hardening (`#203`) is staged in Draft PR `#208` (`1.1.1`).
 
 ### 5.3 Study for in-flight work — do not merge
 
-**Ticket #144 / PRs #150 and #153 (`material_ui`).** Its #1 and #2 are the same problem space.
+**Ticket #144 / PRs #150 and #153 (`material_ui`), tracked in `#210` (`2.0.0`).** Its #1 and #2 are the same problem space, and its #95 (`cd81110`) touches `AdaptiveTextSelectionToolbar` in `lib/src/widget.dart`.
 
 | Take as an idea | Where | Note |
 | --- | --- | --- |
-| Discriminating theme families by **ancestor widget** rather than `Theme.of` (whose fallback always returns something, so it cannot tell you which family is present) | its `lib/src/_functions_io.dart` / `_functions_web.dart` | The one genuinely clever contribution. Re-implement dependency-free. |
-| A style-sheet factory family where two theme sources feed one shared mapping | its `lib/src/style_sheet.dart` | Additive, cannot break callers. Its `_fromThemeParts` de-duplication is worth reading. |
-| The *shape* of its theme-family test | its `test/theme_family_test.dart` (55 lines) | Re-creatable SDK-only: "style sheet follows `ThemeData.light()` / `ThemeData.dark()`". |
+| Discriminating theme families by **ancestor widget** rather than `Theme.of` (whose fallback always returns something, so it cannot tell you which family is present) | its `lib/src/_functions_io.dart` / `_functions_web.dart` | Re-implemented cleanly in `#153` via `usesMaterialUiLocalizations` + nearest-ancestor lookup. |
+| A style-sheet factory family where two theme sources feed one shared mapping | its `lib/src/style_sheet.dart` | Additive, cannot break callers. `#150` uses `_fromMaterialValues` / `_fromCupertinoValues`. |
+| The *shape* of its theme-family test | its `test/theme_family_test.dart` (55 lines) | Covered and expanded in `#153` + `#210` test matrix. |
 
 Its #2 is a useful **negative** example: its own `material_ui` change silently dropped the SDK theme
-under an SDK `MaterialApp`, and it needed a second release to fix. That failure mode is exactly what
-#153's theme-nesting work should be tested against.
+under an SDK `MaterialApp`, and it needed a second release to fix. Likewise, its #95 (`cd81110`)
+`findAncestorWidgetOfExactType<sdk_material.Theme>() != null` check has a nested-theme bug already
+avoided by our PR `#153` — added as a required nested-theme test case in `#210`.
 
 ### 5.4 Tickets where there is nothing to take
 
@@ -219,11 +213,11 @@ Checked, so nobody looks twice:
 
 | Our ticket | Its disposition | Anything to take? |
 | --- | --- | --- |
-| #46, #48, #58, #62, #72, #81, #99 | "fixed" | No — those fixes are **ours**, already in our code before it forked. See §3.2 to close them. |
-| #82 | "fixed" | No — it is **not** fixed anywhere. See §3.1; we fix it ourselves. |
-| #61 | "fixed" | No — it changed nothing on the blamed code path. See §3.1. |
-| #60, #121 | "fixed" | No — partial in both trees. See §3.1 for what's missing. |
-| #146 | "planned" | No — the "~45-line fix" it cites is **ours**, written in our own issue. |
+| #46, #48, #58, #62, #72, #81, #99 | "fixed" | No — those fixes were **ours**, already in our code before it forked. All closed in §3.2. |
+| #82 | "fixed" | No — it is **not** fixed in `zuraffa_markdown` (`4bfd78a` still has `github.com/flutter/` links). Fixed in our Draft PR `#208` (`1.1.1`). |
+| #61 | "fixed" | No — it changed nothing on the blamed code path. |
+| #60, #121 | "fixed" | No — `#121` is still hardcoded to `Colors.blue` in `4bfd78a`. Fixed in our `1.2.0` plan (§3.1). |
+| #146 | "planned" | No — the "~45-line fix" it cites is **ours**; staged in our Draft PR `#209` (`1.2.0`). |
 | #63, #64, #152 | "planned" (two of them P0) | No — we already fixed and closed all three. |
 | The other 40 "planned" | planned | No code exists. |
 | The 35 "declined" | declined | Nothing to take; see §3.3 and §4 for our own calls. |
@@ -260,25 +254,30 @@ This is not about the fork. It is about the SDK.
 at `package:material_ui/material_ui.dart`. `cupertino.dart` is the same for `package:cupertino_ui`.
 Verified in Flutter 3.50.1 at `packages/flutter/lib/material.dart:17-21`.
 
-All five of our `lib/src/*.dart` files import `package:flutter/material.dart`. So the migration has to
-happen; the only questions are **when** and **in what shape**.
+All five of our `lib/src/*.dart` files import `package:flutter/material.dart`. The tracking work item
+is **opened (`#210`)**, with the **Option B (dual-support additive architecture)** decisions approved:
 
-**Open a work item for it now**, covering these decisions — do not let them be made inside a PR review:
+1. **Dependency shape.** Add `material_ui` and `cupertino_ui` as direct dependencies in `2.0.0`.
+   Dart/pub does not support conditional package imports on third-party packages, and a companion-package
+   split would break `fromTheme(ThemeData)` and zero-config theming for existing users.
+2. **Floor.** Raise the Compatibility Floor to `flutter: ">=3.47.0"` and `sdk: ^3.13.0` (updating
+   `example/pubspec.yaml` and CI floor checks to match), and ship as **`2.0.0`** while keeping
+   `1.1.x` on `>=3.35.0` for older Flutter SDKs.
+3. **API.** Keep `MarkdownStyleSheet.fromTheme(ThemeData)`, `largeFromTheme`, and
+   `fromCupertinoTheme` intact so legacy `package:flutter/material.dart` apps keep working identically.
+   Add `fromMaterialUiTheme`, `largeFromMaterialUiTheme`, and `fromCupertinoUiTheme` (building on
+   PRs `#150` and `#153`, superseding closed PR `#145`) with nearest-ancestor theme and localizations
+   lookup.
+4. **Deprecation path.** Keep internal legacy SDK imports suppressed behind scoped ignores in `2.0.0`
+   so `material_ui` consumers see zero warnings, and defer removing legacy `flutter/material.dart`
+   support to `3.0.0`.
 
-1. **Dependency shape.** Hard dependency on `material_ui`, or an optional/companion package, or
-   conditional resolution? A general-purpose Markdown renderer should not force every consumer to
-   resolve and ship a whole third-party theme family. Leaning: keep the core free of the dependency.
-2. **Floor.** Can the migration be done without raising the Compatibility Floor? If the floor must
-   rise, that is a major release and needs saying up front.
-3. **API.** Whether `MarkdownStyleSheet.fromTheme` keeps accepting the SDK `ThemeData` (it must, or
-   every existing caller breaks) and how a `material_ui` theme is passed alongside it.
-4. **Deprecation path.** What we do about the SDK deprecation warning in the meantime.
-
-Already in flight and relevant: PRs #150 and #153 (community) add `material_ui`/`cupertino_ui` theme
-support **additively** while keeping legacy apps working, and #153 fixes theme nesting and the
-selection-toolbar localisations crash. They are held by the 1.1.0 freeze. Review them as the starting
-point for decision 3 — #153's approach (legacy apps keep exactly what they have today) is the right
-default.
+**Testing & companion packages (`#210`):** expand widget tests to cover light + dark themes in both
+`MaterialApp` families, `IntrinsicColumnWidth` and `Markdown` `ListView` scrollbars, `sup` with
+`mui.SelectableText`, `SelectionArea` under `mui.MaterialApp`, desktop/iOS/Android context menus,
+and **nested mixed themes** (`material_ui.Theme` inside an SDK `MaterialApp` and vice versa).
+Coordinate a `flutter_markdown_plus` constraint bump (`<3.0.0` / `^2.0.0`) on
+`flutter_markdown_plus_latex` when `2.0.0` ships.
 
 ---
 
@@ -298,9 +297,8 @@ Do not close an issue on the strength of someone else's claim. Verify against ou
 
 ## 8. Do not do
 
-- Do not raise the Compatibility Floor in a patch release.
-- Do not merge #145, #150 or #153 before 1.1.0 stable is tagged.
-- Do not `git add -A`. Stage explicit paths. `docs/`, `AGENTS.md`, `.act/` and `worktrees/` are
-  gitignored on purpose — the repo is public and those name internal tooling.
+- Do not raise the Compatibility Floor in a `1.x` patch or minor release.
+- Do not reopen `#145` (superseded by `#210`); rebase `#150` + `#153` onto post-`1.1.0` `main` for `2.0.0`.
+- Do not `git add -A`. Stage explicit paths; keep local-only files out of tracked commits.
 - Do not comment on external repos to argue about dispositions. Keep the response on our tracker.
 - Do not adopt a change because it exists elsewhere. Adopt it because it is tested here.
