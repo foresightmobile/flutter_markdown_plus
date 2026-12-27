@@ -66,6 +66,10 @@ jobs:
       - name: Run Flutter validation script with goldens
         run: ./validate.sh --goldens
         shell: bash
+      # pub.dev publishes the guides in doc/ as API reference topics, and a
+      # missing or untagged guide only shows up after a release.
+      - name: Build the API reference and check the guides
+        run: ./scripts/check_docs.sh
       - name: Upload golden failure images
         if: failure()
         uses: actions/upload-artifact@v7
@@ -112,7 +116,7 @@ jobs:
             sudo xcode-select -s /Applications/Xcode_27.2.app
           fi
           xcodebuild -version
-          xcodebuild -version | grep -q '^Xcode 27\.'
+          xcodebuild -version | grep '^Xcode 27\.'
       - name: Build iOS simulator app
         working-directory: example
         run: |

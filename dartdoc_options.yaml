@@ -1,0 +1,24 @@
+# Publishes the guides in doc/ as topics in the API reference. Each category key
+# also needs a {@category} tag in lib/flutter_markdown_plus.dart, and it becomes
+# part of a public URL (topics/<key>-topic.html), so don't rename one.
+dartdoc:
+  categories:
+    Migration:
+      markdown: doc/migration.md
+      displayName: Migration guide
+    Styling:
+      markdown: doc/styling.md
+      displayName: Styling and themes
+    Builders:
+      markdown: doc/custom-builders.md
+      displayName: Custom builders and syntax
+    Images:
+      markdown: doc/images.md
+      displayName: Images and assets
+    Selection:
+      markdown: doc/selection-and-text-direction.md
+      displayName: Selection and text direction
+    Troubleshooting:
+      markdown: doc/troubleshooting.md
+      displayName: Troubleshooting
+  categoryOrder: [Migration, Styling, Builders, Images, Selection, Troubleshooting]

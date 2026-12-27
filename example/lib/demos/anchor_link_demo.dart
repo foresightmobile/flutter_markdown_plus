@@ -159,6 +159,8 @@ class HeadingAnchorBuilder extends MarkdownElementBuilder {
       slug = Uri.decodeComponent(href.substring(1));
     } on ArgumentError {
       return null;
+    } on FormatException {
+      return null;
     }
     for (final _HeadingAnchorState anchor in _anchors) {
       if (anchor.widget.slug == slug && anchor.mounted) {
