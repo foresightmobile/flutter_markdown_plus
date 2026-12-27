@@ -4,11 +4,10 @@ This document records what has been decided, in what order, and what "done" look
 release item. Everything here is a decision or a measurement; where the two differ it says which.
 
 - **Status:** updated **27 Dec 2026**.
-  - **Shipped:** `flutter_markdown_plus 1.1.0` (`v1.1.0`, `6a230d9`, `#165` closed; including `#190` / `PR #198`, `#158–#161` / `PR #199`, `#162/#163` / `PR #197`, `#175` / `PR #178`, `#176` / `PR #204`, `#181` / `PR #205`, and `#179` / `PR #200`), `flutter_markdown_plus 1.1.1` (`v1.1.1`, `7efa828`, PR `#208` + PR `#213`), `flutter_markdown_plus 1.2.0` (`v1.2.0`, `823b8cf`, PRs `#209`, `#214`–`#218`), and `flutter_markdown_plus_latex 1.1.0` (`v1.1.0`, `3586dfb`, `#17` closed) published on pub.dev.
-  - **Landed for `2.0.0` (release PR `release/2.0.0`):** PR `#219` (`bb431c6`), the `material_ui` / `cupertino_ui` dual-support migration tracked in `#210`, building on `#150` and `#153`.
-  - **Prepared:** `flutter_markdown_plus_latex 1.2.0` (`#14` and `#12` landed via PRs `#24` and `#26`; release PR `#27` merged), pending its `v1.2.0` tag and closure of `#11`, `#12` and `#14`.
-  - **Closed:** `#121` (PR `#214`), `#82`, `#180`, `#203`, `#212` (PR `#208`), `#172`, `#109`, `#146`, `#124`, `#147`, `#148` (`1.2.0`), 12 verified `1.0.x`/`1.1.0` fixed issues (§3.2, alongside `#62` and `#72` closed 30 Nov), plus superseded PR `#145`.
-  - **Remaining:** once `2.0.0` is live, replies and closures for `#144`, `#150`, `#153` and `#210`, then the `flutter_markdown_plus_latex` constraint bump; §3.3 won't-fix/stale/docs closures; and §4 labelling.
+  - **Shipped:** `flutter_markdown_plus 1.1.0` (`v1.1.0`, `6a230d9`, `#165` closed; including `#190` / `PR #198`, `#158–#161` / `PR #199`, `#162/#163` / `PR #197`, `#175` / `PR #178`, `#176` / `PR #204`, `#181` / `PR #205`, and `#179` / `PR #200`), `flutter_markdown_plus 1.1.1` (`v1.1.1`, `7efa828`, PR `#208` + PR `#213`), `flutter_markdown_plus 1.2.0` (`v1.2.0`, `823b8cf`, PRs `#209`, `#214`–`#218`), `flutter_markdown_plus 2.0.0` (`v2.0.0`, `e21e6a0`, PRs `#219` and `#220`), and `flutter_markdown_plus_latex` `1.1.0` (`v1.1.0`, `3586dfb`, `#17` closed), `1.2.0` (`v1.2.0`, `b7a543f`, PRs `#24`, `#26` and `#27`) and `1.2.1` (`v1.2.1`, `f069a0c`, PR `#28`, which allows Core `2.0.0`), all published on pub.dev.
+  - **Landed for `2.0.1` (release PR `release/2.0.1`):** PR `#221` (rendering and builder fixes, including `#32`, `#30` and `#44`) and PR `#222` (`markdown ^7.4.0` for `#54`, the Compatibility Floor check for `#170`, test leak fixes and README recipes).
+  - **Closed:** `#121` (PR `#214`), `#82`, `#180`, `#203`, `#212` (PR `#208`), `#172`, `#109`, `#146`, `#124`, `#147`, `#148` (`1.2.0`), `#144`, `#150`, `#153`, `#210` (`2.0.0`), 12 verified `1.0.x`/`1.1.0` fixed issues (§3.2, alongside `#62` and `#72` closed 30 Nov), superseded PR `#145`, and most of §3.3 (27 Dec 2026).
+  - **Remaining:** once `2.0.1` is live, replies and closures for `#32`, `#30`, `#44`, `#54` and `#170`; the §3.3 items still open (`#20`, `#41`, `#69`, `#80`, `#83`, `#89`, `#111`, `#118`, `#120`); and §4 labelling.
 - **Scope:** release train, issue closures, what to adopt from the community fork, and the
   `material_ui` migration.
 - **Standalone plan:** this file is the public action list and stands alone.
@@ -21,12 +20,12 @@ release item. Everything here is a decision or a measurement; where the two diff
 | --- | --- | --- |
 | **1.1.0** | **Shipped (10 Dec 2026)** (`v1.1.0`, `6a230d9`, `#165` closed; `flutter_markdown_plus_latex 1.1.0`, `v1.1.0`, `3586dfb`, `#17` closed). Landed `#190` (`PR #198`), `#158–#161` (`PR #199`), `#162/#163` (`PR #197`), `#175` (`PR #178`), `#176` (`PR #204`), `#181` (`PR #205`), and `#179` (`PR #200`). | **Shipped; `1.1.0` merge freeze lifted.** |
 | **1.1.1** | **Shipped (27 Dec 2026)** (`v1.1.1`, `7efa828`, PR `#208` + PR `#213`). Strictly patch-safe fixes: `#82`, `#180`/`#185`, `#203`, and `#212` (plus issue closures in §3). No link-colour change (`#121` landed in `1.2.0`). | Patch-level: no API change, no floor change. |
-| **1.2.0** | **Shipped (27 Dec 2026)** (`v1.2.0`, `823b8cf`, release PR `#218`). Additive features on the `>=3.35.0` floor: PR `#209` (`#172`/`#109` `StrutStyle` control + `#146` `SelectionArea` separators), PR `#214` & PR `#217` (`#121` dark-theme link colour `theme.colorScheme.primary` + `formatting.png` regeneration), PR `#216` (`#124` / `#147` `wrapBlockWidget`), and PR `#215` (`#148` / `#65` `paragraphDirectionBuilder`). LaTeX `1.2.0` (`#14` and `#12` via PRs `#24` and `#26`) is prepared (release PR `#27` merged), pending its tag. | Minor: additive API allowed. Floor unchanged (`>=3.35.0`). |
-| **2.0.0** | **Landed on `main`, ready for release (release PR `release/2.0.0`):** PR `#219`, the dual-support additive `material_ui` / `cupertino_ui` migration tracked in `#210` (building on `#150` + `#153`, superseding `#145`, preserving `fromTheme(ThemeData)` until `3.0.0`). | Major: raises Compatibility Floor to `flutter: ">=3.47.0"` / `sdk: ^3.13.0` (`1.2.x` remains on `>=3.35.0`). |
+| **1.2.0** | **Shipped (27 Dec 2026)** (`v1.2.0`, `823b8cf`, release PR `#218`). Additive features on the `>=3.35.0` floor: PR `#209` (`#172`/`#109` `StrutStyle` control + `#146` `SelectionArea` separators), PR `#214` & PR `#217` (`#121` dark-theme link colour `theme.colorScheme.primary` + `formatting.png` regeneration), PR `#216` (`#124` / `#147` `wrapBlockWidget`), and PR `#215` (`#148` / `#65` `paragraphDirectionBuilder`). LaTeX `1.2.0` (`v1.2.0`, `b7a543f`; `#14` and `#12` via PRs `#24` and `#26`) shipped the same day. | Minor: additive API allowed. Floor unchanged (`>=3.35.0`). |
+| **2.0.0** | **Shipped (27 Dec 2026)** (`v2.0.0`, `e21e6a0`, release PR `#220`). PR `#219`, the dual-support additive `material_ui` / `cupertino_ui` migration tracked in `#210` (building on `#150` + `#153`, superseding `#145`, preserving `fromTheme(ThemeData)` until `3.0.0`). LaTeX `1.2.1` (`v1.2.1`, `f069a0c`) followed, allowing Core `2.0.0`. | Major: raises Compatibility Floor to `flutter: ">=3.47.0"` / `sdk: ^3.13.0` (`1.2.x` remains on `>=3.35.0`). |
+| **2.0.1** | **Landed on `main`, ready for release (release PR `release/2.0.1`).** PR `#221`: dark-theme checkbox colour (`#32`), checkboxes in task lists with blank lines, table and code block scrollbar position (`#30`, `#44`), `noScroll` padding, block builders kept to their own widget, and quote style after a nested quote. PR `#222`: `markdown ^7.4.0` (`#54`), the Compatibility Floor check (`#170`), test leak fixes and README recipes. | Patch-level: bug fixes only, no public API change, no floor change. |
 
 **Rules that govern all of them:**
 - The example's `flutter:` floor must not exceed the declared Compatibility Floor. A patch or minor release on `1.x` must not raise the floor.
-- **Triage policy until `2.0.0` ships:** defer fixing newly raised public issues until `2.0.0` ships (acknowledge receipt, close verified fixes, request missing repro info).
 
 ---
 
@@ -34,9 +33,10 @@ release item. Everything here is a decision or a measurement; where the two diff
 
 1. **`1.1.0` — Shipped (10 Dec 2026).** Merge freeze lifted; `1.1.1`, `1.2.0`, and `2.0.0` are unblocked. `#190` (`PR #198`) is already landed and closed.
 2. **`1.1.1` — Shipped (27 Dec 2026) (`v1.1.1`, `7efa828`, PR `#208` + PR `#213`).** Patch-safe fixes (`#82`, `#180`/`#185`, `#203`, `#212`) with no API or floor changes.
-3. **`1.2.0` — Shipped (27 Dec 2026) (`v1.2.0`, `823b8cf`, release PR `#218`).** Additive features on the `>=3.35.0` floor (contents in §1). LaTeX `1.2.0` is prepared (release PR `#27` merged); tag it, then close `#11`, `#12` and `#14` on that repository.
-4. **Close the remaining §3.3 won't-fix / stale / docs-backed items and label §4 contested four** (`a11y`, `platform: web`, `needs repro`, `feature`). (§3.2 already-fixed issues are already closed.)
-5. **Release `2.0.0` (`#210`, landed on `main` in PR `#219`; release PR `release/2.0.0`).** Tag `v2.0.0`, confirm it is live on pub.dev, then reply on and close `#144`, `#150` and `#153`. Follow with a `flutter_markdown_plus_latex` release that allows `2.0.0`: its current constraint is `^1.1.0`, so apps using both packages stay on Core `1.2.x` until then.
+3. **`1.2.0` — Shipped (27 Dec 2026) (`v1.2.0`, `823b8cf`, release PR `#218`).** Additive features on the `>=3.35.0` floor (contents in §1). LaTeX `1.2.0` shipped the same day, and `#11`, `#12` and `#14` on that repository are closed.
+4. **Close the §3.3 items still open and label the §4 items** (`a11y`, `feature`). Most of §3.3 was closed on 27 Dec 2026; the ones left are listed under "Remaining" above.
+5. **`2.0.0` — Shipped (27 Dec 2026) (`v2.0.0`, `e21e6a0`, release PR `#220`).** `#144`, `#150`, `#153` and `#210` are closed. LaTeX `1.2.1` allows Core `2.0.0`, so apps can use both packages together.
+6. **Release `2.0.1` (landed on `main` in PRs `#221` and `#222`; release PR `release/2.0.1`).** Tag `v2.0.1`, confirm it is live on pub.dev, then reply on and close `#32`, `#30`, `#44`, `#54` and `#170`.
 
 ---
 
@@ -101,10 +101,8 @@ Won't fix, spec or framework behaviour:
 | # | Issue | Reason to write |
 | --- | --- | --- |
 | #51 | Image at end always on new line | By default an image is laid out as its own piece after the text. An `img` builder that returns `Text.rich(WidgetSpan(...))` keeps it in the line; the README shows how. |
-| #74 | Wrap only the end of long text after inline code | Line breaking is Flutter's `Text` layout, not the renderer's. |
 | #85 | `maxScrollExtent` is not a fixed value | Not a defect — it is undefined until layout has run. |
 | #86 | Rich text breaks mid-sentence; unicode not shown | Line breaking is `Text` + `TextDirection`. The unicode half is font selection. |
-| #102 | `TextWidthBasis` support | Same root cause as #86 — text layout is Flutter's. |
 | #20 | Inline syntax for underlined text | Already supported — `MarkdownElementBuilder` is the extension point. Point at the README pattern. |
 | #80 | Inline syntax for coloured text | Same as #20. |
 | #91 | Custom widget for h1, h2 etc. | Already supported — register a builder for `'h1'`..`'h6'`. |
@@ -115,19 +113,21 @@ Unreproducible, close as stale with an invitation to reopen:
 | --- | --- | --- |
 | #36 | Can not jump to selection | Ambiguous with no reproduction. Close as stale; reopen with a sample. |
 
-Corrected 27 Dec 2026. These nine were listed above with reasons that did not hold up when tested on
+Corrected 27 Dec 2026. These eleven were listed above with reasons that did not hold up when tested on
 `2.0.0`. Do not reuse the old reasons in a closing comment:
 
 | # | Issue | What we measured | Action |
 | --- | --- | --- | --- |
-| #30, #44 | Table scrollbar drawn too high | Reproduced. Flutter's scrollbar adds the bottom `MediaQuery` padding, so with a 34px inset the bar sits 34px too high, wherever the table is on screen. It can be fixed in this package. | Keep open; fix in `2.0.1`. |
+| #30, #44 | Table scrollbar drawn too high | Reproduced. Flutter's scrollbar adds the bottom `MediaQuery` padding, so with a 34px inset the bar sits 34px too high, wherever the table is on screen. It can be fixed in this package. | Fixed in PR `#221`. Close once `2.0.1` is live. |
 | #69 | `'@'` link label assumed `:mailto` | Not a CommonMark rule. `package:markdown` turns the `@` text inside the link label into an email link, still in 7.4.0. GitHub opens the web link. | Keep open; fix here and report upstream. |
 | #83 | Code lines in header not rendered properly | Reproduced: inline code is 11.9px in a 24px heading. | Keep open; scale code to the parent size. |
 | #41 | Use `Link` to render links | A custom `a` builder that returns `Text.rich(WidgetSpan(...))` stays inside the paragraph, so inline layout does not rule this out. `Link` itself has not been tested in a browser. | Keep open; design a link hook with #60 and #118. |
 | #118 | Add `onLongPressURL` | `contextMenuBuilder` is not the hook for this. It covers selected text and does not report a link. | Keep open; design with #41. |
-| #87 | Parse markdown inside custom `blockSyntax` | Already works: bold and link text inside a custom block are parsed when the syntax returns `UnparsedContent` in a paragraph and its builder's `isBlockElement` returns true. | Close as already possible. |
-| #107 | Remove padding under headings | The gap is `blockSpacing` (8px by default, none at 0), not `h1Padding`. | Close as already possible; per-element spacing is #125. |
-| #101 | Text as root element | The input is valid, and GitHub shows the text. We drop it because the package does not render HTML blocks. | Close as won't fix for now, with that reason. |
+| #87 | Parse markdown inside custom `blockSyntax` | Already works: bold and link text inside a custom block are parsed when the syntax returns `UnparsedContent` in a paragraph and its builder's `isBlockElement` returns true. | Closed as already possible. |
+| #107 | Remove padding under headings | The gap is `blockSpacing` (8px by default, none at 0), not `h1Padding`. | Closed as already possible; per-element spacing is #125. |
+| #101 | Text as root element | The input is valid, and GitHub shows the text. We drop it because the package does not render HTML blocks. | Closed as won't fix for now, with that reason. |
+| #74 | Wrap only the end of long text after inline code | Not a line-breaking limit. A custom builder that returns an ordinary widget splits the paragraph; one that returns `Text.rich(WidgetSpan(...))` has stayed in it since `1.1.0`. | Closed as already possible. |
+| #102 | `TextWidthBasis` support | Already works through `DefaultTextStyle.merge`: a paragraph is 342px wide with `longestLine` and 400px without. The README shows how. | Closed as already possible. |
 
 Documentation, close after the docs exist (do not close blind):
 
@@ -140,15 +140,15 @@ Documentation, close after the docs exist (do not close blind):
 
 ---
 
-## 4. Keep open — four items we do not agree should close
+## 4. Keep open — items we do not agree should close
 
-Give each a label (`a11y`, `platform: web`, `needs repro`, `feature`) so they stop looking abandoned.
+Give each open item a label (`a11y`, `feature`) so they stop looking abandoned.
 The reasoning must be ours.
 
 | # | Issue | Why it stays open | Suggested next step |
 | --- | --- | --- | --- |
 | #56 | Screenreader: ignore bullet points and icons | Real accessibility request. The ask is an **opt-out** (`excludeFromSemantics` / custom `semanticsLabel` on the marker), not unconditional suppression. The counter-argument ("markers are real text nodes") answers a different question. | Label `a11y`. Design a documented opt-out. |
-| #75 | Markdown not properly rendered in Safari | Unreproducible is not invalid. We claim web support. | Label `platform: web`, `needs repro`, `help wanted`. |
+| #75 | Markdown not properly rendered in Safari | Closed 27 Dec 2026. The cause was a regex lookbehind in `markdown` 7.0.0, fixed in 7.0.1. We checked that in the source, not in Safari. | None. Reopen if someone reports it on a current version. |
 | #110 | Checkboxes aren't checkable | The premise (the source string is immutable) is right and the conclusion does not follow. The renderer need not hold state — an `onTapTaskList`-style callback with consumer-supplied state is a normal pattern. | Label `feature`. Decide yes/no as a feature, not as "not a bug". |
 | #65 | Support RTL | "Works via ambient `Directionality`" and "we chose not to do dedicated RTL" are different answers, and the first may not match the reporter's experience. `1.2.0` (PR `#215`, adopting `#148`) added optional `paragraphDirectionBuilder` for per-paragraph RTL/LTR control; automatic detection without a callback remains unaddressed. | `paragraphDirectionBuilder` was shared in `#65` on 27 Dec 2026. Wait for replies on whether automatic bidi detection is still wanted (`feature` label if kept open). Do not close with someone else's wording. |
 
@@ -253,7 +253,7 @@ at `package:material_ui/material_ui.dart`. `cupertino.dart` is the same for `pac
 Verified in Flutter 3.50.1 at `packages/flutter/lib/material.dart:17-21`.
 
 All five of our `lib/src/*.dart` files imported `package:flutter/material.dart` in `1.2.0`. The migration
-is tracked in `#210` and **landed on `main` in PR `#219`** for `2.0.0`, following the approved
+was tracked in `#210` (closed) and **shipped in `2.0.0`** through PR `#219`, following the approved
 **dual-support additive architecture**:
 
 1. **Dependency shape.** Add `material_ui` and `cupertino_ui` as direct dependencies in `2.0.0`.
@@ -275,8 +275,8 @@ is tracked in `#210` and **landed on `main` in PR `#219`** for `2.0.0`, followin
 `MaterialApp` families, `IntrinsicColumnWidth` and `Markdown` `ListView` scrollbars, `sup` with
 `mui.SelectableText`, `SelectionArea` under `mui.MaterialApp`, desktop/iOS/Android context menus,
 and **nested mixed themes** (`material_ui.Theme` inside an SDK `MaterialApp` and vice versa).
-The `flutter_markdown_plus` constraint bump (`<3.0.0` / `^2.0.0`) on `flutter_markdown_plus_latex`
-follows once `2.0.0` ships.
+The `flutter_markdown_plus` constraint on `flutter_markdown_plus_latex` was widened to
+`>=1.1.0 <3.0.0` in LaTeX `1.2.1`.
 
 ---
 
