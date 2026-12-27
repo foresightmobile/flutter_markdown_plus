@@ -378,6 +378,7 @@ class MarkdownBuilder implements md.NodeVisitor {
       child = _ScrollControllerBuilder(
         builder: (BuildContext context, ScrollController preScrollController, Widget? child) {
           return _buildScrollbar(
+            context: context,
             controller: preScrollController,
             child: SingleChildScrollView(
               controller: preScrollController,
@@ -472,6 +473,7 @@ class MarkdownBuilder implements md.NodeVisitor {
           child = _ScrollControllerBuilder(
             builder: (BuildContext context, ScrollController tableScrollController, Widget? child) {
               return _buildScrollbar(
+                context: context,
                 controller: tableScrollController,
                 thumbVisibility: styleSheet.tableScrollbarThumbVisibility,
                 child: SingleChildScrollView(
@@ -672,11 +674,25 @@ class MarkdownBuilder implements md.NodeVisitor {
     }
   }
 
-  Widget _buildScrollbar({required ScrollController controller, bool? thumbVisibility, required Widget child}) {
-    if (_useMaterialUi) {
-      return mui.Scrollbar(controller: controller, thumbVisibility: thumbVisibility, child: child);
-    }
-    return Scrollbar(controller: controller, thumbVisibility: thumbVisibility, child: child);
+  Widget _buildScrollbar({
+    required BuildContext context,
+    required ScrollController controller,
+    bool? thumbVisibility,
+    required Widget child,
+  }) {
+    // A scrollbar insets itself by the ambient MediaQuery padding, so that a
+    // full-screen scroll view keeps its bar clear of the system UI. This one
+    // belongs to a block inside the content, where that padding would lift it
+    // off the block's edge (#30, #44). Only the bar loses the padding: the
+    // block's own content still sees the original MediaQuery.
+    final MediaQueryData mediaQuery = MediaQuery.of(context);
+    final Widget content = MediaQuery(data: mediaQuery, child: child);
+    return MediaQuery(
+      data: mediaQuery.copyWith(padding: EdgeInsets.zero),
+      child: _useMaterialUi
+          ? mui.Scrollbar(controller: controller, thumbVisibility: thumbVisibility, child: content)
+          : Scrollbar(controller: controller, thumbVisibility: thumbVisibility, child: content),
+    );
   }
 
   /// Returns the checkbox of a task list [item], or null for an ordinary item.
