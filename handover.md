@@ -133,7 +133,7 @@ Standing rules, decided — please hold these:
 | **Run `flutter pub get` in a new worktree before the first edit.** | A format hook runs after every edit and silently falls back to 80 columns before `.dart_tool/` exists, producing a huge misleading diff. |
 | **`mockito` is `^5.7.0`, no longer pinned.** | It was pinned to exactly `5.6.4` while the floor was Flutter 3.35.0, because 5.6.5+ pulls an analyzer that conflicts with that SDK's `flutter_test`. The 3.47.0 floor removed the conflict. |
 | **The repo is not `dart format`-stable** at any line length without the Dart 3.14 formatter. | Do not hand-format, and do not read a bare `dart format .` diff as meaningful. |
-| **`package:flutter/material.dart` is deprecated** after `v3.47.0-0.0.pre`. | All five `lib/src/*.dart` import it. This will eventually force a major release. Plan it deliberately — without hard third-party dependencies, and without raising the floor in a patch. |
+| **`package:flutter/material.dart` is deprecated** after `v3.47.0-0.0.pre`. | Four files in `lib/src/` still import it on purpose (`builder.dart`, `style_sheet.dart`, `theme_family.dart`, `widget.dart`), behind `deprecated_member_use` ignores, so legacy apps keep working. Since 2.0.0 the package also depends directly on `material_ui` and `cupertino_ui`. Removing the legacy imports is planned for 3.0.0. |
 | **Do not touch another agent's worktree or branch.** | The `worktrees/` directory holds per-branch checkouts that may belong to another session. |
 
 ---
@@ -256,7 +256,7 @@ Configured in `/Users/gareth/.config/mimocode/mimocode.jsonc`.
 
 | | |
 | --- | --- |
-| `flutter` on PATH | `/Users/gareth/development/flutter/bin/flutter` = **Flutter 3.50.1 / Dart 3.14.0** |
+| `flutter` on PATH | `<flutter-sdk>/bin/flutter` = **Flutter 3.50.3 / Dart 3.14.3** (CI's latest job is pinned to 3.50.1) |
 | Compatibility Floor | **Flutter 3.47.0 / Dart 3.13.0**. Not installed on this machine as of 27 Dec 2026 (only 3.35.0, the 1.2.x floor, is in `/Users/gareth/development/flutter-versions/`); the CI job `Validate (floor, Flutter 3.47.0)` covers it. |
 
 **Both are required.** The floor gate wants every change to pass on 3.47.0 before merge. Do not

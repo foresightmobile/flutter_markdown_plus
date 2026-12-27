@@ -1,3 +1,26 @@
+## 2.0.0
+
+This release adds support for apps built on `package:material_ui` and `package:cupertino_ui`. It is a major version because the minimum Flutter version goes up. No public API is removed or changed, and apps that still use `package:flutter/material.dart` or `package:flutter/cupertino.dart` keep working without code changes.
+
+**Breaking:**
+* Raised the Compatibility Floor to Flutter `>=3.47.0` and Dart `^3.13.0`, which `material_ui` and `cupertino_ui` require. Apps on Flutter 3.35 to 3.46 should stay on `flutter_markdown_plus: ^1.2.0`
+* The new `material_ui` and `cupertino_ui` dependencies bring in `flutter_localizations` and `intl: ^0.20.2`. An app that constrains `intl` to an older version, such as `^0.19.0`, needs to raise that constraint or stay on 1.2.x
+
+**`package:material_ui` and `package:cupertino_ui` support (PR #219, resolves #144, refs #210):**
+* Added `material_ui` (`^1.7.0`) and `cupertino_ui` (`^1.1.3`) as direct dependencies
+* Added `MarkdownStyleSheet.fromMaterialUiTheme`, `MarkdownStyleSheet.largeFromMaterialUiTheme` and `MarkdownStyleSheet.fromCupertinoUiTheme`. They produce the same styles as `fromTheme`, `largeFromTheme` and `fromCupertinoTheme`, including the `theme.colorScheme.primary` link colour that 1.2.0 introduced for Material themes (#121)
+* The default style sheet now follows the nearest theme above the widget, whichever library it comes from, in light and dark mode. Scrollbars on code blocks and wide tables, selectable text and its selection handles follow the nearest Material theme in the same way
+* Fixed the "No MaterialLocalizations found" exception when opening the selection toolbar with `selectable: true` in a `material_ui` app. The default toolbar now comes from the library whose localizations the app provides, and follows the theme when both are present, as in a `material_ui` app that also lists the `flutter_localizations` delegates `flutter gen-l10n` generates
+
+**Migrating:**
+* Still on `package:flutter/material.dart` or `package:flutter/cupertino.dart`: no code changes are needed once your app meets the Flutter, Dart and `intl` versions above. `MarkdownStyleSheet.fromTheme(ThemeData)`, `largeFromTheme` and `fromCupertinoTheme` work as before
+* Moving to `material_ui` or `cupertino_ui`: replace `fromTheme` with `fromMaterialUiTheme`, `largeFromTheme` with `largeFromMaterialUiTheme`, and `fromCupertinoTheme` with `fromCupertinoUiTheme`. If you don't pass a `styleSheet`, there is nothing to change. This package no longer needs `MaterialUiCompatibilityBridge`
+
+**Thanks to our contributors:**
+* [@TheoGermain](https://github.com/TheoGermain) for the `material_ui` and `cupertino_ui` style sheet factories and nearest-theme detection (#150)
+* [@joelbrostrom](https://github.com/joelbrostrom) for separate Material and Cupertino theme resolution and the `material_ui` scrollbars, selectable text and selection toolbar (#153)
+* [@cdmunoz](https://github.com/cdmunoz) for testing the branch on iOS and Android and against a production `material_ui` theme (#210)
+
 ## 1.2.0
 
 * **StrutStyle control (PR #209, resolves #172, #109):** Added `MarkdownStyleSheet.strutStyle` (supporting `StrutStyle.disabled` to opt out of the generated strut and `leadingDistribution` propagation), while keeping blocks containing a `WidgetSpan` exempt from `forceStrutHeight`
