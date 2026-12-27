@@ -184,6 +184,82 @@ For full control over how a specific tag renders, supply a
 `code`, `a`, or custom tags. See the [`example/`](example/) app for working
 custom-builder demos.
 
+Returning a widget from `visitElementAfterWithContext` replaces the element's
+default rendering. To keep it and only wrap it, override `wrapBlockWidget`
+instead; it receives the fully built block. For example, to register heading
+contexts by slug so `#fragment` links can scroll to them (safely handling
+duplicate headings and rebuilds):
+
+```dart
+class HeadingAnchorBuilder extends MarkdownElementBuilder {
+  final List<_HeadingAnchorState> _anchors = <_HeadingAnchorState>[];
+
+  static String slugify(String text) =>
+      text.trim().toLowerCase().replaceAll(' ', '-');
+
+  BuildContext? contextFor(String? href) {
+    if (href == null || !href.startsWith('#')) return null;
+    final String slug;
+    try {
+      slug = Uri.decodeComponent(href.substring(1));
+    } on ArgumentError {
+      return null;
+    }
+    for (final _HeadingAnchorState anchor in _anchors) {
+      if (anchor.widget.slug == slug && anchor.mounted) return anchor.context;
+    }
+    return null;
+  }
+
+  @override
+  Widget wrapBlockWidget(BuildContext context, md.Element element, Widget child) {
+    return _HeadingAnchor(
+      registry: this,
+      slug: slugify(element.textContent),
+      child: child,
+    );
+  }
+}
+
+class _HeadingAnchor extends StatefulWidget {
+  const _HeadingAnchor({
+    required this.registry,
+    required this.slug,
+    required this.child,
+  });
+
+  final HeadingAnchorBuilder registry;
+  final String slug;
+  final Widget child;
+
+  @override
+  State<_HeadingAnchor> createState() => _HeadingAnchorState();
+}
+
+class _HeadingAnchorState extends State<_HeadingAnchor> {
+  @override
+  void initState() {
+    super.initState();
+    widget.registry._anchors.add(this);
+  }
+
+  @override
+  void dispose() {
+    widget.registry._anchors.remove(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+```
+
+Then resolve the fragment in `onTapLink` and call `Scrollable.ensureVisible` on
+`anchors.contextFor(href)`. All target headings must be laid out for this, so
+use `MarkdownBody` (or `Markdown(noScroll: true)`) inside a
+`SingleChildScrollView`; the anchor link demo in [`example/`](example/) shows
+the complete version.
+
 ## Selection
 
 By default, Markdown is not selectable. A caller may use the following ways to

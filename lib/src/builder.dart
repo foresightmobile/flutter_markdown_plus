@@ -355,10 +355,15 @@ class MarkdownBuilder implements md.NodeVisitor {
       return text.replaceAll(softLineBreakPattern, ' ');
     }
 
+    // A builder registered for the current block may render the text itself.
+    // When it returns null the default rendering below is used, so a builder
+    // can override only wrapBlockWidget (or visitElementBefore) and still get
+    // the element's text rendered.
     Widget? child;
     if (_blocks.isNotEmpty && builders.containsKey(_blocks.last.tag)) {
       child = builders[_blocks.last.tag!]!.visitText(text, styleSheet.styles[_blocks.last.tag!]);
-    } else if (_blocks.last.tag == 'pre') {
+    }
+    if (child == null && _blocks.isNotEmpty && _blocks.last.tag == 'pre') {
       child = _ScrollControllerBuilder(
         builder: (BuildContext context, ScrollController preScrollController, Widget? child) {
           return Scrollbar(
@@ -373,19 +378,16 @@ class MarkdownBuilder implements md.NodeVisitor {
         },
         child: _buildRichText(delegate.formatText(styleSheet, text.text)),
       );
-    } else {
-      child = _buildRichText(
-        TextSpan(
-          style: _inlines.last.style,
-          text: trimText(text.text),
-          recognizer: _linkHandlers.isNotEmpty ? _linkHandlers.last : null,
-        ),
-        textAlign: _textAlignForBlockTag(_currentBlockTag),
-      );
     }
-    if (child != null) {
-      _inlines.last.children.add(child);
-    }
+    child ??= _buildRichText(
+      TextSpan(
+        style: _inlines.last.style,
+        text: trimText(text.text),
+        recognizer: _linkHandlers.isNotEmpty ? _linkHandlers.last : null,
+      ),
+      textAlign: _textAlignForBlockTag(_currentBlockTag),
+    );
+    _inlines.last.children.add(child);
 
     _lastVisitedTag = null;
   }
@@ -412,14 +414,14 @@ class MarkdownBuilder implements md.NodeVisitor {
         }
       }
 
-      Widget child =
-          builders[tag]?.visitElementAfterWithContext(
-            delegate.context,
-            element,
-            styleSheet.styles[tag],
-            _inlines.isNotEmpty ? _inlines.last.style : null,
-          ) ??
-          defaultChild();
+      final MarkdownElementBuilder? builder = builders[tag];
+      final Widget? customWidget = builder?.visitElementAfterWithContext(
+        delegate.context,
+        element,
+        styleSheet.styles[tag],
+        _inlines.isNotEmpty ? _inlines.last.style : null,
+      );
+      Widget child = customWidget ?? defaultChild();
 
       if (_isListTag(tag)) {
         assert(_listIndents.isNotEmpty);
@@ -484,13 +486,17 @@ class MarkdownBuilder implements md.NodeVisitor {
       } else if (tag == 'pre') {
         child = Container(clipBehavior: Clip.hardEdge, decoration: styleSheet.codeblockDecoration, child: child);
       } else if (tag == 'hr') {
-        if (!builders.containsKey(tag)) {
+        if (customWidget == null) {
           child = Container(decoration: styleSheet.horizontalRuleDecoration);
         }
       }
 
       if (tag == 'hr' && paddingBuilders.containsKey(tag)) {
         child = Padding(padding: paddingBuilders[tag]!.getPadding(), child: child);
+      }
+
+      if (builder != null) {
+        child = builder.wrapBlockWidget(delegate.context, element, child) ?? child;
       }
 
       _addBlockChild(child);

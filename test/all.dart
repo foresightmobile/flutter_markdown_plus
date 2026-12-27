@@ -35,6 +35,7 @@ import 'text_scaler_test.dart' as text_scaler;
 import 'text_test.dart' as text_test;
 import 'uri_test.dart' as uri_test;
 import 'visit_element_after_test.dart' as visit_element_after_test;
+import 'wrap_block_widget_test.dart' as wrap_block_widget_test;
 
 void main() {
   all_registry_test.defineTests();
@@ -69,6 +70,7 @@ void main() {
   text_scaler.defineTests();
   uri_test.defineTests();
   visit_element_after_test.defineTests();
+  wrap_block_widget_test.defineTests();
   // Keep last: registers a block builder for `'div'`, which permanently mutates
   // the global `_kBlockTags` list in `MarkdownBuilder` for the rest of the isolate.
   alert_div_builder_test.defineTests();

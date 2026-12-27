@@ -100,7 +100,8 @@ abstract class MarkdownElementBuilder {
   /// If [MarkdownWidget.styleSheet] has a style of this tag, will passing
   /// to [preferredStyle].
   ///
-  /// If you needn't build a widget, return null.
+  /// If you needn't build a widget, return null; the text is then rendered
+  /// with the default text rendering for its block.
   Widget? visitText(md.Text text, TextStyle? preferredStyle) => null;
 
   /// Called when an Element has been reached, after its children have been
@@ -113,6 +114,9 @@ abstract class MarkdownElementBuilder {
   /// [parentStyle].
   ///
   /// If a widget build isn't needed, return null.
+  ///
+  /// See also [wrapBlockWidget], which wraps the block widget (either the
+  /// default rendering or the replacement returned here) without replacing it.
   Widget? visitElementAfterWithContext(
     BuildContext context,
     md.Element element,
@@ -121,6 +125,34 @@ abstract class MarkdownElementBuilder {
   ) {
     return visitElementAfter(element, preferredStyle);
   }
+
+  /// Called after a block element's widget has been built, allowing it to be
+  /// wrapped without replacing the default rendering.
+  ///
+  /// For most block elements, [child] is the default rendering (including inline
+  /// formatting and `paddingBuilders` padding) or, if
+  /// [visitElementAfterWithContext] returned a non-null widget, that
+  /// replacement widget.
+  ///
+  /// Special cases:
+  ///
+  ///  * `li`, `blockquote`, and `pre`: [child] already includes the block
+  ///    wrapper or decoration (`Row` bullet, `DecoratedBox`, or `Container`)
+  ///    around any widget returned by [visitElementAfterWithContext].
+  ///  * `table`: [visitElementAfterWithContext] replacements are ignored for
+  ///    tables, so [child] is always the default rendered table.
+  ///  * `thead`, `tbody`, and `tr`: the table widget is built directly from
+  ///    table cells (`th`/`td`), so any wrapper returned for these tags is
+  ///    discarded; wrap `'table'` instead.
+  ///
+  /// Return `null` or [child] to keep the block widget unchanged. Not called
+  /// for inline elements.
+  ///
+  /// See also:
+  ///
+  ///  * [visitElementAfterWithContext], which replaces the element's default
+  ///    rendering before [wrapBlockWidget] is called.
+  Widget? wrapBlockWidget(BuildContext context, md.Element element, Widget child) => child;
 
   /// Called when an Element has been reached, after its children have been
   /// visited.
