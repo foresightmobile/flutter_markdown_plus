@@ -17,6 +17,44 @@ if [ "$GOLDENS" = "true" ]; then
 fi
 
 ###############################################################################
+# COMPATIBILITY FLOOR CHECK
+#
+# The oldest Flutter version the pubspecs declare must be the version the
+# `validate-floor` CI job runs. Otherwise we claim support for a version that
+# nothing tests (#170).
+###############################################################################
+
+# Prints the lower bound of `environment.flutter` in the given pubspec, for
+# example 3.47.0 for ">=3.47.0", ">=3.47.0 <4.0.0" or ^3.47.0.
+pubspecFlutterFloor () {
+  sed -nE "/^environment:/,/^[^[:space:]#]/ s/^[[:space:]]+flutter:[[:space:]]*[\"']?(>=|\^)?[[:space:]]*([0-9][^[:space:]\"'<#]*).*/\2/p" "$1"
+}
+
+verifyCompatibilityFloor () {
+  local workflow=".github/workflows/flutter.yaml"
+  local package_floor example_floor ci_floor
+  package_floor=$(pubspecFlutterFloor pubspec.yaml)
+  example_floor=$(pubspecFlutterFloor example/pubspec.yaml)
+  ci_floor=$(sed -nE "s/^  FLUTTER_FLOOR:[[:space:]]*[\"']?([^[:space:]\"'#]+).*/\1/p" "$workflow")
+
+  # An empty value means the check could not read a file, so it must fail too.
+  if [ -z "$package_floor" ] || [ "$package_floor" != "$example_floor" ] || [ "$package_floor" != "$ci_floor" ]; then
+    echo "ERROR: The Compatibility Floor is out of sync. These must be the same Flutter version:" >&2
+    echo "  pubspec.yaml environment.flutter: ${package_floor:-not found}" >&2
+    echo "  example/pubspec.yaml environment.flutter: ${example_floor:-not found}" >&2
+    echo "  $workflow FLUTTER_FLOOR: ${ci_floor:-not found}" >&2
+    exit 1
+  fi
+
+  # FLUTTER_FLOOR only counts if the floor job installs it.
+  if ! sed -n '/^  validate-floor:/,/^  [^[:space:]#]/p' "$workflow" |
+    grep -Eq '^[[:space:]]+flutter-version:[[:space:]]*\$\{\{ *env\.FLUTTER_FLOOR *\}\}'; then
+    echo "ERROR: The validate-floor job in $workflow must set 'flutter-version: \${{ env.FLUTTER_FLOOR }}'." >&2
+    exit 1
+  fi
+}
+
+###############################################################################
 # VERIFICATION FUNCTION FOR FLUTTER APP/PACKAGES
 ###############################################################################
 verifyFlutter () {
@@ -55,4 +93,5 @@ verifyFlutter () {
 ###############################################################################
 # INVOKE VERIFICATION FUNCTIONS
 ###############################################################################
+verifyCompatibilityFloor
 verifyFlutter "."

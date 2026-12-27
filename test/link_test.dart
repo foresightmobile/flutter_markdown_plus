@@ -52,6 +52,26 @@ void defineTests() {
       }
     });
 
+    // `markdown` before 7.4.0 dropped everything above the hyphen.
+    testWidgets('should keep a link above a line with a lone hyphen (#54)', (WidgetTester tester) async {
+      MarkdownLink? linkTapResults;
+      await tester.pumpWidget(
+        boilerplate(
+          MarkdownBody(
+            data: '[Best Regards](/uri)  \nSally McMahon\n-\n',
+            onTapLink: (String text, String? href, String title) => linkTapResults = MarkdownLink(text, href, title),
+          ),
+        ),
+      );
+
+      final Finder textFinder = find.text('Best Regards\nSally McMahon');
+      expect(textFinder, findsOneWidget);
+
+      final TextSpan span = tester.widget<Text>(textFinder).textSpan! as TextSpan;
+      expectLinkTextSpan(span.children!.first as TextSpan, 'Best Regards');
+      expectLinkTap(linkTapResults, const MarkdownLink('Best Regards', '/uri'));
+    });
+
     testWidgets('should work next to other links', (WidgetTester tester) async {
       final List<MarkdownLink> linkTapResults = <MarkdownLink>[];
       const String data = '[First Link](firstHref) and [Second Link](secondHref)';
@@ -113,7 +133,9 @@ void defineTests() {
       expect(keys.length, 2); //Not empty
       expect(keys.toSet().length, 2); // Unique
     });
-    testWidgets('multiple inline links with same content should not throw an exception', (WidgetTester tester) async {
+    _testImageLinkWidgets('multiple inline links with same content should not throw an exception', (
+      WidgetTester tester,
+    ) async {
       //Arrange
       final Widget toBePumped = boilerplate(
         Column(
@@ -926,7 +948,7 @@ void defineTests() {
       },
     );
 
-    testWidgets(
+    _testImageLinkWidgets(
       // Example 525 from GFM.
       'inline image link text',
       (WidgetTester tester) async {
@@ -1021,7 +1043,7 @@ void defineTests() {
       },
     );
 
-    testWidgets(
+    _testImageLinkWidgets(
       // Example 528 from GFM.
       'links cannot be nested in image linksinline image link text',
       (WidgetTester tester) async {
@@ -1318,7 +1340,7 @@ void defineTests() {
       },
     );
 
-    testWidgets(
+    _testImageLinkWidgets(
       // Example 539 from GFM.
       'referenence link with inline image link text',
       (WidgetTester tester) async {
@@ -1341,7 +1363,6 @@ void defineTests() {
 
         gestureWidget.onTap!();
         expectLinkTap(linkTapResults, const MarkdownLink('moon', '/uri'));
-        imageCache.clear();
       },
     );
 
@@ -2466,5 +2487,24 @@ void defineTests() {
         expectLinkTap(linkTapResults, const MarkdownLink('bar', '/url1'));
       },
     );
+  });
+}
+
+/// Runs a widget test whose Markdown contains an image, then unmounts the
+/// widget tree and clears the cached and live images inside the test callback.
+///
+/// The image files don't exist, so the image cache can still hold handles to
+/// the failed loads when `testWidgets` checks for leaks. Whether it does depends
+/// on test order. Matches `_testImageWidgets` in `image_test.dart` (#203).
+void _testImageLinkWidgets(String description, WidgetTesterCallback callback) {
+  testWidgets(description, (WidgetTester tester) async {
+    try {
+      await callback(tester);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      imageCache.clear();
+      imageCache.clearLiveImages();
+      await tester.pump();
+    }
   });
 }
