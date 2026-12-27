@@ -323,13 +323,64 @@ void defineTests() {
       // The content should be laid out in at least one Column.
       expect(find.byType(Column), findsWidgets);
 
-      // Each direct child rendered by the noScroll branch is wrapped in Padding.
-      final Finder columnFinder = find.descendant(of: find.byType(Markdown), matching: find.byType(Column));
-      final Column column = tester.widgetList<Column>(columnFinder).first;
+      // The padding goes around the Column once, not around each block.
+      final Column column = tester.widget<Column>(
+        find.descendant(of: find.byType(Markdown), matching: find.byType(Column)).first,
+      );
       expect(column.children, isNotEmpty);
-      for (final Widget child in column.children) {
-        expect(child, isA<Padding>());
+      final Padding padding = tester.widget<Padding>(
+        find.ancestor(of: find.byWidget(column), matching: find.byType(Padding)),
+      );
+      expect(padding.padding, const EdgeInsets.all(16));
+    });
+
+    testWidgets('noScroll applies padding once, with the same block spacing as the ListView', (
+      WidgetTester tester,
+    ) async {
+      const String data = 'one\n\ntwo\n\nthree';
+      const EdgeInsets padding = EdgeInsets.all(16);
+
+      Future<List<Rect>> pumpAndMeasure({required bool noScroll}) async {
+        await tester.pumpWidget(
+          boilerplate(
+            Align(
+              alignment: Alignment.topLeft,
+              child: Markdown(data: data, noScroll: noScroll, padding: padding),
+            ),
+          ),
+        );
+        return <Rect>[
+          for (final String text in <String>['one', 'two', 'three'])
+            tester.getRect(find.text(text, findRichText: true).last),
+        ];
       }
+
+      final List<Rect> column = await pumpAndMeasure(noScroll: true);
+      expect(column[0].top, 16.0);
+      expect(column[1].top - column[0].bottom, 8.0);
+      expect(column[2].top - column[1].bottom, 8.0);
+
+      final List<Rect> listView = await pumpAndMeasure(noScroll: false);
+      expect(column.map((Rect rect) => rect.top), listView.map((Rect rect) => rect.top));
+      expect(column.map((Rect rect) => rect.bottom), listView.map((Rect rect) => rect.bottom));
+    });
+
+    testWidgets('noScroll applies the padding on all four sides', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        boilerplate(
+          const SingleChildScrollView(
+            child: Markdown(data: 'one\n\ntwo', noScroll: true, padding: EdgeInsets.fromLTRB(5, 10, 20, 40)),
+          ),
+        ),
+      );
+      final Rect outer = tester.getRect(find.byType(Markdown));
+      final Rect inner = tester.getRect(
+        find.descendant(of: find.byType(Markdown), matching: find.byType(Column)).first,
+      );
+      expect(inner.left - outer.left, 5.0);
+      expect(inner.top - outer.top, 10.0);
+      expect(outer.right - inner.right, 20.0);
+      expect(outer.bottom - inner.bottom, 40.0);
     });
 
     testWidgets('noScroll defaults to false and keeps the scrolling ListView', (WidgetTester tester) async {
