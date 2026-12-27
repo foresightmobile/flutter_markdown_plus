@@ -75,6 +75,7 @@ example/ios/Flutter/Flutter.podspec
 example/ios/Flutter/Generated.xcconfig
 example/ios/Flutter/app.flx
 example/ios/Flutter/app.zip
+/example/ios/Flutter/ephemeral/
 example/ios/Flutter/flutter_assets/
 example/ios/Flutter/flutter_export_environment.sh
 example/ios/Runner/GeneratedPluginRegistrant.*
