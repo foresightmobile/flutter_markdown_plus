@@ -1,3 +1,17 @@
+## 1.2.0
+
+* **StrutStyle control (PR #209, resolves #172, #109):** Added `MarkdownStyleSheet.strutStyle` (supporting `StrutStyle.disabled` to opt out of the generated strut and `leadingDistribution` propagation), while keeping blocks containing a `WidgetSpan` exempt from `forceStrutHeight`
+* **Multi-block `SelectionArea` copy separators (PR #209, resolves #146):** Added `joinSelectedBlocks` (default `true`): with `selectable: false` under a `SelectionArea`, `MarkdownBody` and `Markdown(noScroll: true)` now keep newline and inline space separators on copy. A scrolling `Markdown` (the default) is unchanged so its `ListView` stays lazy
+* **Theme-aware Material link colour (PR #214 & PR #217, fixes #121):** `MarkdownStyleSheet.fromTheme` and `MarkdownStyleSheet.largeFromTheme` now derive the link (`a`) colour from `theme.colorScheme.primary` instead of hardcoded `Colors.blue` for dark-theme legibility. Material 3 links remain non-underlined by default; pass `MarkdownStyleSheet(a: const TextStyle(color: Colors.blue))` to restore the previous blue link colour
+* **Block widget wrapping (PR #216, resolves #124):** Added `MarkdownElementBuilder.wrapBlockWidget` to wrap built block widgets without replacing default rendering, plus `AnchorLinkDemo` in `example/`. Behavioural notes: returning `null` from `visitText` now falls back to default text rendering, returning `null` from `visitElementAfterWithContext` for `hr` now draws the default horizontal rule (return `const SizedBox.shrink()` to suppress it), and `SyntaxHighlighter.format` now runs for `pre` blocks even when a builder replaces them
+* **Per-paragraph text direction (PR #215, refs #65):** Added `paragraphDirectionBuilder` (`MarkdownParagraphDirectionBuilder`) on `Markdown`, `MarkdownBody`, and `MarkdownBuilder` for per-paragraph `TextDirection` control (pass a stable function reference rather than an inline closure in `build()` to avoid re-parsing on rebuilds)
+* **Packaging & docs (PR #214):** Excluded `/example/ios/Flutter/ephemeral/` from `.pubignore` and resolved the remaining `dart doc` warnings
+
+**Thanks to our contributors:**
+* [@dkajiwara](https://github.com/dkajiwara) for `MarkdownElementBuilder.wrapBlockWidget` (#147)
+* [@st0ck](https://github.com/st0ck) for `paragraphDirectionBuilder` (#148)
+* [@csells](https://github.com/csells) and [@AttalliAyoub](https://github.com/AttalliAyoub) for the `SelectionArea` separator delegate design and hardening notes (#146)
+
 ## 1.1.1
 
 * Replaced nonexistent `MarkdownRaw` and `MarkdownStyle` references in `README.md` and `CONTRIBUTING.md` with the exported widget and stylesheet API (`Markdown`, `MarkdownBody`, `MarkdownWidget`, `MarkdownStyleSheet`, `MarkdownStyleSheetBaseTheme`) (fixes #212)
