@@ -269,6 +269,41 @@ customize the selection behavior of Markdown:
   handle tapping and selecting events.
 * Set `selectable` to false, and wrap Markdown with [`SelectionArea`](https://api.flutter.dev/flutter/material/SelectionArea-class.html) or [`SelectionRegion`](https://api.flutter.dev/flutter/widgets/SelectableRegion-class.html).
 
+## Per-Paragraph Direction
+
+`paragraphDirectionBuilder` optionally chooses a direction from each assembled
+prose paragraph's spans. It works with `Markdown` and `MarkdownBody`, including
+selectable text, tight/loose lists, and blockquotes. Supply your application's
+language-direction policy; the package does not guess a language or add a BiDi
+algorithm:
+
+```dart
+TextDirection? _paragraphDirection(InlineSpan span) =>
+    directionForVisibleText(span.toPlainText(includeSemanticsLabels: false));
+
+MarkdownBody(
+  data: markdown,
+  fitContent: false, // Allow start alignment across the available width.
+  paragraphDirectionBuilder: _paragraphDirection,
+)
+```
+
+Pass a stable callback (such as a top-level/static function or a stored field):
+`didUpdateWidget` compares `paragraphDirectionBuilder` by identity, so passing
+a new inline closure in `build()` re-parses the Markdown and clears any active
+text selection on every rebuild.
+
+Here `directionForVisibleText` is an application-supplied function returning
+`TextDirection?`. Return `null` to inherit the surrounding direction. Omitting
+the callback preserves existing behavior. The renderer keeps the assembled
+spans, formatting, and link recognizers unchanged. Non-text widgets (such as
+images) are excluded from the callback's text; inline `WidgetSpan`s appear as
+U+FFFC (`\uFFFC`), and text segments around them share one paragraph direction.
+Headings, fenced code, tables, and list markers are not changed by this option.
+Note that for RTL paragraphs split by an inline image, `SelectionArea` copies
+text segments in visual left-to-right order (a pre-existing Flutter RTL `Wrap`
+selection limitation; RTL paragraphs without inline images copy in logical order).
+
 ## Emoji Support
 
 Emoji glyphs can be included in the formatted text displayed by the Markdown

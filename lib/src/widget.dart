@@ -32,6 +32,16 @@ typedef MarkdownOnSelectionChangedCallback =
 /// Used by [MarkdownWidget.onTapLink].
 typedef MarkdownTapLinkCallback = void Function(String text, String? href, String title);
 
+/// Selects the base direction of an assembled prose paragraph.
+///
+/// The span contains the renderer's existing text, styles and link recognizers.
+/// Use its visible text to classify direction, without changing the span. For
+/// example, use `span.toPlainText(includeSemanticsLabels: false)` with the
+/// application's direction policy. Non-text widgets are excluded; inline
+/// [WidgetSpan]s appear as U+FFFC (`\uFFFC`).
+/// Return null to inherit the surrounding [Directionality].
+typedef MarkdownParagraphDirectionBuilder = TextDirection? Function(InlineSpan span);
+
 /// Signature for custom image widget.
 ///
 /// Used by [MarkdownWidget.imageBuilder]
@@ -238,6 +248,7 @@ abstract class MarkdownWidget extends StatefulWidget {
     this.onSelectionChanged,
     this.onTapLink,
     this.onTapText,
+    this.paragraphDirectionBuilder,
     this.forceStrutHeight = true,
     this.contextMenuBuilder = _defaultContextMenuBuilder,
     this.imageDirectory,
@@ -286,6 +297,26 @@ abstract class MarkdownWidget extends StatefulWidget {
 
   /// Default tap handler used when [selectable] is set to true
   final VoidCallback? onTapText;
+
+  /// Optionally selects direction independently for each prose paragraph.
+  ///
+  /// Includes paragraphs inside lists and blockquotes, and anonymous prose in
+  /// tight list items. Applies to both selectable and non-selectable text.
+  /// Headings, fenced code, tables and list markers retain their normal direction.
+  /// Spans and inline widgets are rendered unchanged. Non-text widgets are
+  /// excluded from the callback's text; inline [WidgetSpan]s appear as U+FFFC
+  /// (`\uFFFC`), and text segments around a non-text widget share one direction.
+  /// If omitted, or if it returns null, existing inherited behavior is unchanged.
+  ///
+  /// [MarkdownBody] defaults to `fitContent: true`, so short RTL paragraphs
+  /// need `fitContent: false` to align to the physical right inside an LTR
+  /// container.
+  ///
+  /// `didUpdateWidget` compares this callback by identity, so passing a new
+  /// inline closure in `build()` re-parses the Markdown and clears any active
+  /// text selection on every rebuild. Pass a top-level/static function or a
+  /// stored callback field instead.
+  final MarkdownParagraphDirectionBuilder? paragraphDirectionBuilder;
 
   /// Whether the strut height is forced onto every line of a text block.
   ///
@@ -412,6 +443,7 @@ class _MarkdownWidgetState extends State<MarkdownWidget> implements MarkdownBuil
     super.didUpdateWidget(oldWidget);
     if (widget.data != oldWidget.data ||
         widget.styleSheet != oldWidget.styleSheet ||
+        widget.paragraphDirectionBuilder != oldWidget.paragraphDirectionBuilder ||
         widget.forceStrutHeight != oldWidget.forceStrutHeight ||
         widget.joinSelectedBlocks != oldWidget.joinSelectedBlocks) {
       _parseMarkdown();
@@ -457,6 +489,7 @@ class _MarkdownWidgetState extends State<MarkdownWidget> implements MarkdownBuil
       listItemCrossAxisAlignment: widget.listItemCrossAxisAlignment,
       onSelectionChanged: widget.onSelectionChanged,
       onTapText: widget.onTapText,
+      paragraphDirectionBuilder: widget.paragraphDirectionBuilder,
       forceStrutHeight: widget.forceStrutHeight,
       contextMenuBuilder: widget.contextMenuBuilder,
       softLineBreak: widget.softLineBreak,
@@ -533,6 +566,7 @@ class MarkdownBody extends MarkdownWidget {
     super.onSelectionChanged,
     super.onTapLink,
     super.onTapText,
+    super.paragraphDirectionBuilder,
     super.forceStrutHeight,
     super.contextMenuBuilder,
     super.imageDirectory,
@@ -590,6 +624,7 @@ class Markdown extends MarkdownWidget {
     super.onSelectionChanged,
     super.onTapLink,
     super.onTapText,
+    super.paragraphDirectionBuilder,
     super.forceStrutHeight,
     super.contextMenuBuilder,
     super.imageDirectory,
