@@ -1,11 +1,10 @@
 name: flutter_markdown_plus
-description: A Markdown renderer for Flutter. Create rich text output,
-  including text styles, tables, links, and more, from plain text data
-  formatted with simple Markdown tags.
+description: >-
+  Render Markdown in Flutter: GitHub Flavored Markdown with tables, task lists,
+  code blocks, links, images, text selection, theming and custom widget builders.
 repository: https://github.com/foresightmobile/flutter_markdown_plus
 issue_tracker: https://github.com/foresightmobile/flutter_markdown_plus/issues
-documentation: https://pub.dev/documentation/flutter_markdown_plus/latest/
-version: 2.0.1
+version: 2.0.2
 
 environment:
   sdk: ^3.13.0
@@ -30,14 +29,19 @@ dev_dependencies:
 
 topics:
   - markdown
-  - widgets
+  - widget
+  - rich-text
+  - text
+  - gfm
 
 screenshots:
-  - description: Rich text, emphasis, blockquotes and lists rendered from Markdown.
+  - description: Dark mode, with links, a table, task-list checkboxes and code in the app's theme colours.
+    path: screenshots/dark_mode.png
+  - description: Bold, italic, strikethrough, inline code, links, a blockquote and nested lists.
     path: screenshots/formatting.png
-  - description: GitHub Flavored Markdown tables and task-list checkboxes.
+  - description: A GitHub Flavored Markdown table with column alignment, and a task list.
     path: screenshots/tables.png
-  - description: Fenced and inline code blocks with monospace styling.
+  - description: Inline code and a fenced code block in a monospace font.
     path: screenshots/code.png
 
 formatter:

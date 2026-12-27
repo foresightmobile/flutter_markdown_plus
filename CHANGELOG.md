@@ -1,3 +1,23 @@
+## 2.0.2 - 2026-12-27
+
+Documentation only. The package code is the same as 2.0.1.
+
+### Added
+- Six guides in the [API reference](https://pub.dev/documentation/flutter_markdown_plus/latest/): [migration](https://pub.dev/documentation/flutter_markdown_plus/latest/topics/Migration-topic.html), [styling](https://pub.dev/documentation/flutter_markdown_plus/latest/topics/Styling-topic.html), [custom builders](https://pub.dev/documentation/flutter_markdown_plus/latest/topics/Builders-topic.html), [images](https://pub.dev/documentation/flutter_markdown_plus/latest/topics/Images-topic.html), [selection and text direction](https://pub.dev/documentation/flutter_markdown_plus/latest/topics/Selection-topic.html), and [troubleshooting](https://pub.dev/documentation/flutter_markdown_plus/latest/topics/Troubleshooting-topic.html).
+- Steps for moving from the discontinued `flutter_markdown` package, including the API and default styles that differ.
+- A complete example on the pub.dev Example tab.
+- A dark mode screenshot.
+
+### Changed
+- Rewrote the README. It is shorter and has a table of which version to use with each Flutter version.
+- Retook the three existing screenshots to show the current link and checkbox colours.
+- Updated the pub.dev description and topics.
+- `AUTHORS` lists the original `flutter_markdown` authors again.
+
+### Fixed
+- README images and links now work in the API reference as well as on pub.dev and GitHub.
+- The recipe and example app demo for scrolling to headings no longer throw a `FormatException` on a malformed link such as `#%FF`.
+
 ## 2.0.1
 
 Bug fixes only. There are no public API changes, and the minimum Flutter and Dart versions stay the same.
