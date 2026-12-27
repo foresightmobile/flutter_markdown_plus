@@ -12,7 +12,7 @@ fail () {
 }
 
 # Category keys are the entries indented by exactly four spaces.
-keys=$(sed -nE 's/^    ([A-Za-z]+):[[:space:]]*$/\1/p' dartdoc_options.yaml)
+keys=$(sed -nE 's/^    ([A-Za-z0-9_-]+):[[:space:]]*$/\1/p' dartdoc_options.yaml)
 [ -n "$keys" ] || fail "No categories found in dartdoc_options.yaml."
 
 for guide in doc/*.md; do

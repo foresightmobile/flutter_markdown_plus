@@ -69,7 +69,7 @@ void main() {
 1. Run `flutter pub remove flutter_markdown`, then `flutter pub add flutter_markdown_plus`.
 2. Change the import to `package:flutter_markdown_plus/flutter_markdown_plus.dart`.
 
-Two things differ: `sizedImageBuilder` isn't available here, and some default styles have changed. The [migration guide](https://pub.dev/documentation/flutter_markdown_plus/latest/topics/Migration-topic.html) covers both, and the move from 1.x to 2.0.
+Most apps need no other changes. `sizedImageBuilder` isn't available here, a few builder callbacks behave differently, and some default styles have changed. The [migration guide](https://pub.dev/documentation/flutter_markdown_plus/latest/topics/Migration-topic.html) covers these, and the move from 1.x to 2.0.
 
 ## Features
 

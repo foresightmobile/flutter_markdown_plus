@@ -32,7 +32,7 @@ const MarkdownBody(
 )
 ```
 
-This loads `https://example.com/docs/images/diagram.png`. The directory is added to every image that isn't an `http`, `https`, `data` or `resource` URI, including absolute paths and `file:` URIs.
+This loads `https://example.com/docs/images/diagram.png`. `http`, `https`, `data` and `resource` URIs ignore `imageDirectory`. Don't combine it with absolute paths or `file:` URIs: the result differs between the web and other platforms.
 
 ## Custom image widgets
 
