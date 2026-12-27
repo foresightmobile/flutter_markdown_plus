@@ -177,6 +177,35 @@ MarkdownBody(
 );
 ```
 
+### Spacing between blocks
+
+`blockSpacing` sets the gap between blocks, including the gap under a heading
+and between list items. It defaults to 8. To control the spacing yourself, set it
+to 0 and add padding where you want it with `h1Padding`, `pPadding` and the other
+padding properties:
+
+```dart
+MarkdownBody(
+  data: markdownSource,
+  styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
+    blockSpacing: 0,
+    pPadding: const EdgeInsets.only(bottom: 12),
+  ),
+);
+```
+
+### Text width
+
+Text takes its `textWidthBasis` from the surrounding `DefaultTextStyle`. To make
+wrapped text only as wide as its longest line, as in a chat bubble:
+
+```dart
+DefaultTextStyle.merge(
+  textWidthBasis: TextWidthBasis.longestLine,
+  child: MarkdownBody(data: markdownSource),
+);
+```
+
 ## Using with `package:material_ui` and `package:cupertino_ui`
 
 The package works in apps built on
@@ -317,6 +346,17 @@ customize the selection behavior of Markdown:
   handle tapping and selecting events.
 * Set `selectable` to false, and wrap Markdown with [`SelectionArea`](https://api.flutter.dev/flutter/material/SelectionArea-class.html) or [`SelectionRegion`](https://api.flutter.dev/flutter/widgets/SelectableRegion-class.html).
 
+**Known limitation:** Flutter's `SelectionArea` orders the pieces of a line from
+left to right, even in a right-to-left layout. When you copy right-to-left
+content, anything laid out as several pieces on one line comes out in the wrong
+order:
+
+* Tables: the cells in each row are reversed.
+* Lists: the bullet or number comes after the item text.
+* Paragraphs split by an inline image: the text after the image comes first.
+
+Right-to-left paragraphs without inline images copy in the correct order.
+
 ## Per-Paragraph Direction
 
 `paragraphDirectionBuilder` optionally chooses a direction from each assembled
@@ -348,9 +388,7 @@ spans, formatting, and link recognizers unchanged. Non-text widgets (such as
 images) are excluded from the callback's text; inline `WidgetSpan`s appear as
 U+FFFC (`\uFFFC`), and text segments around them share one paragraph direction.
 Headings, fenced code, tables, and list markers are not changed by this option.
-Note that for RTL paragraphs split by an inline image, `SelectionArea` copies
-text segments in visual left-to-right order (a pre-existing Flutter RTL `Wrap`
-selection limitation; RTL paragraphs without inline images copy in logical order).
+See [Selection](#selection) for a limitation when copying right-to-left content.
 
 ## Emoji Support
 
@@ -418,6 +456,66 @@ The `Img` tag only supports the following image locations:
 
 * From image locations referring to bundled assets: Use an asset name prefixed by `resource:`.
   like `resource:assets/image.png`.
+
+### SVG and other custom images
+
+The default image widgets don't render SVGs. Use `imageBuilder` to return your own
+widget, for example with the [`flutter_svg`](https://pub.dev/packages/flutter_svg)
+package:
+
+```dart
+MarkdownBody(
+  data: markdownSource,
+  imageBuilder: (Uri uri, String? title, String? alt) {
+    if (uri.path.toLowerCase().endsWith('.svg')) {
+      return SvgPicture.network(uri.toString(), semanticsLabel: alt);
+    }
+    return Image.network(uri.toString(), semanticLabel: alt);
+  },
+);
+```
+
+`imageBuilder` replaces the default loading for every image, so also handle local
+files and `resource:` assets there if your Markdown uses them.
+
+### Images inside a line of text
+
+By default, an image is laid out as a separate piece, so the text around it can
+drop to a new line. To make a small image flow with the text, register a
+builder for `img` that returns a `WidgetSpan` inside `Text.rich`:
+
+```dart
+import 'package:markdown/markdown.dart' as md;
+
+class InlineImageBuilder extends MarkdownElementBuilder {
+  @override
+  Widget? visitElementAfterWithContext(
+    BuildContext context,
+    md.Element element,
+    TextStyle? preferredStyle,
+    TextStyle? parentStyle,
+  ) {
+    return Text.rich(
+      WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: Image.network(
+          element.attributes['src']!,
+          height: 20,
+          semanticLabel: element.attributes['alt'],
+        ),
+      ),
+    );
+  }
+}
+
+MarkdownBody(
+  data: markdownSource,
+  builders: <String, MarkdownElementBuilder>{'img': InlineImageBuilder()},
+);
+```
+
+An `img` builder replaces `imageBuilder` and the default image handling, so an
+image inside a link no longer calls `onTapLink`.
 
 ## Verifying Markdown Behavior
 

@@ -90,22 +90,17 @@ Won't fix, design:
 | # | Issue | Reason to write |
 | --- | --- | --- |
 | #29 | SVGs not rendered | SVG support means an SVG dependency this package has never carried. `imageBuilder` is the extension point. |
-| #41 | Use `Link` to render links | Links stay `TextSpan` + recognizer deliberately so they remain inside inline layout. |
-| #66 | Custom builder for `'a'` breaks inline layout | Same as #41 — `MarkdownElementBuilder` on `'a'` replaces the span, which is the documented way. |
+| #66 | Custom builder for `'a'` breaks inline layout | `MarkdownElementBuilder` on `'a'` replaces the element. Return `Text.rich(WidgetSpan(...))` to keep the widget inside the paragraph. |
 | #68 | Change default `MarkdownStyleSheet` down the tree | `MarkdownStyleSheet` is passed per widget on purpose. An inherited lookup would make it ambiguous which sheet applies. |
 | #78 | Give access to children | Would freeze the internal widget tree as public API. `MarkdownBuilder` is the extension point. |
-| #87 | Parse markdown inside custom `blockSyntax` | Recursive Markdown parsing inside a custom block risks unbounded recursion. Out of scope. |
 | #88 | Limit/restrict markdown functionality | The grammar is `package:markdown`'s. Restricting it would mean owning a wrapper layer. |
 | #98 | Let `MarkdownWidget` implement `Text` | A widget masquerading as a `Text` span breaks the `RichText` contract it relies on. |
-| #101 | Text as root element | Would make the parser accept input CommonMark rejects. |
-| #107 | Remove padding under headings | Already configurable — `h1Padding`…`h6Padding` on `MarkdownStyleSheet`, all default `EdgeInsets.zero`. |
 
 Won't fix, spec or framework behaviour:
 
 | # | Issue | Reason to write |
 | --- | --- | --- |
-| #51 | Image at end always on new line | Flutter's inline layout: an inline image that cannot fit wraps. Same as `WidgetSpan`. |
-| #69 | `'@'` link label assumed `:mailto` | The CommonMark rule for `@`-prefixed destinations. Overriding it diverges from the spec the parser implements. |
+| #51 | Image at end always on new line | By default an image is laid out as its own piece after the text. An `img` builder that returns `Text.rich(WidgetSpan(...))` keeps it in the line; the README shows how. |
 | #74 | Wrap only the end of long text after inline code | Line breaking is Flutter's `Text` layout, not the renderer's. |
 | #85 | `maxScrollExtent` is not a fixed value | Not a defect — it is undefined until layout has run. |
 | #86 | Rich text breaks mid-sentence; unicode not shown | Line breaking is `Text` + `TextDirection`. The unicode half is font selection. |
@@ -118,10 +113,21 @@ Unreproducible, close as stale with an invitation to reopen:
 
 | # | Issue | Reason to write |
 | --- | --- | --- |
-| #30 | Table scrollbars drawn ~1 row too high | Cannot reproduce against the current golden suite. Platform scrollbar positioning. |
-| #44 | Table scroll indicator not at bottom | Same surface as #30 — indicator position belongs to the platform scrollbar. |
 | #36 | Can not jump to selection | Ambiguous with no reproduction. Close as stale; reopen with a sample. |
-| #83 | Code lines in header not rendered properly | Cannot reproduce; the golden suite covers headers containing code. |
+
+Corrected 27 Dec 2026. These nine were listed above with reasons that did not hold up when tested on
+`2.0.0`. Do not reuse the old reasons in a closing comment:
+
+| # | Issue | What we measured | Action |
+| --- | --- | --- | --- |
+| #30, #44 | Table scrollbar drawn too high | Reproduced. Flutter's scrollbar adds the bottom `MediaQuery` padding, so with a 34px inset the bar sits 34px too high, wherever the table is on screen. It can be fixed in this package. | Keep open; fix in `2.0.1`. |
+| #69 | `'@'` link label assumed `:mailto` | Not a CommonMark rule. `package:markdown` turns the `@` text inside the link label into an email link, still in 7.4.0. GitHub opens the web link. | Keep open; fix here and report upstream. |
+| #83 | Code lines in header not rendered properly | Reproduced: inline code is 11.9px in a 24px heading. | Keep open; scale code to the parent size. |
+| #41 | Use `Link` to render links | A custom `a` builder that returns `Text.rich(WidgetSpan(...))` stays inside the paragraph, so inline layout does not rule this out. `Link` itself has not been tested in a browser. | Keep open; design a link hook with #60 and #118. |
+| #118 | Add `onLongPressURL` | `contextMenuBuilder` is not the hook for this. It covers selected text and does not report a link. | Keep open; design with #41. |
+| #87 | Parse markdown inside custom `blockSyntax` | Already works: bold and link text inside a custom block are parsed when the syntax returns `UnparsedContent` in a paragraph and its builder's `isBlockElement` returns true. | Close as already possible. |
+| #107 | Remove padding under headings | The gap is `blockSpacing` (8px by default, none at 0), not `h1Padding`. | Close as already possible; per-element spacing is #125. |
+| #101 | Text as root element | The input is valid, and GitHub shows the text. We drop it because the package does not render HTML blocks. | Close as won't fix for now, with that reason. |
 
 Documentation, close after the docs exist (do not close blind):
 
@@ -131,7 +137,6 @@ Documentation, close after the docs exist (do not close blind):
 | #111 | Document URL parameters in links | README line, then close. |
 | #120 | Better documentation on images | Fold into one docs pass, then close. |
 | #77 | Restructure examples to avoid value types | Won't fix — rewriting examples for style is churn with no user benefit. |
-| #118 | Add `onLongPressURL` | Not a separate API — `contextMenuBuilder` is the hook. |
 
 ---
 
