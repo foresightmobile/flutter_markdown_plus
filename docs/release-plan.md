@@ -4,11 +4,11 @@ This document records what has been decided, in what order, and what "done" look
 release item. Everything here is a decision or a measurement; where the two differ it says which.
 
 - **Status:** updated **27 Dec 2026**.
-  - **Shipped:** `flutter_markdown_plus 1.1.0` (`v1.1.0`, `6a230d9`, `#165` closed; including `#190` / `PR #198`, `#158–#161` / `PR #199`, `#162/#163` / `PR #197`, `#175` / `PR #178`, `#176` / `PR #204`, `#181` / `PR #205`, and `#179` / `PR #200`) and `flutter_markdown_plus_latex 1.1.0` (`v1.1.0`, `3586dfb`, `#17` closed) published on pub.dev.
-  - **Landed since `1.1.0`:** PR `#208` (`6ceb218`) landed `#82`, `#180`/`#185`, `#203`, and `#212`, and PR `#213` (`7efa828`) prepared `1.1.1`.
-  - **In flight:** Draft PR `#209` (`1.2.0`), `#121` (`1.2.0`), and `#210` tracking the approved `2.0.0` `material_ui` / `cupertino_ui` dual-support migration.
-  - **Closed:** 12 verified `1.0.x`/`1.1.0` fixed issues (§3.2, alongside `#62` and `#72` closed 30 Nov) plus superseded PR `#145`.
-  - **Remaining:** §3.1 `#121` in `1.2.0` (`#82` and `#212` fixed in PR `#208` for `1.1.1`), §3.3 won't-fix/stale/docs closures, and §4 labelling.
+  - **Shipped:** `flutter_markdown_plus 1.1.0` (`v1.1.0`, `6a230d9`, `#165` closed; including `#190` / `PR #198`, `#158–#161` / `PR #199`, `#162/#163` / `PR #197`, `#175` / `PR #178`, `#176` / `PR #204`, `#181` / `PR #205`, and `#179` / `PR #200`), `flutter_markdown_plus 1.1.1` (`v1.1.1`, `7efa828`, PR `#208` + PR `#213`), and `flutter_markdown_plus_latex 1.1.0` (`v1.1.0`, `3586dfb`, `#17` closed) published on pub.dev.
+  - **Landed for `1.2.0` (release PR `release/1.2.0`):** PR `#209` (`#172`/`#109` `StrutStyle` control + `#146` `SelectionArea` separators), PR `#214` & PR `#217` (`#121` dark-theme link colour + `formatting.png` golden regeneration), PR `#216` (`#124` / `#147` `wrapBlockWidget`), and PR `#215` (`#148` / `#65` `paragraphDirectionBuilder`).
+  - **In flight:** `#210` tracking the approved `2.0.0` `material_ui` / `cupertino_ui` dual-support migration, and LaTeX `1.2.0` (`#14` and `#12` landed on `flutter_markdown_plus_latex` `main` via PRs `#24` and `#26`, pending the LaTeX `1.2.0` release right after Core `1.2.0` publishes and contributor PR closure).
+  - **Closed:** `#121` (PR `#214`), `#82`, `#180`, `#203`, `#212` (PR `#208`), `#172`, `#146`, 12 verified `1.0.x`/`1.1.0` fixed issues (§3.2, alongside `#62` and `#72` closed 30 Nov), plus superseded PR `#145`.
+  - **Remaining:** Remaining `1.2.0` issue/PR closures and replies (`#109`, `#124`, `#147`, `#148`, `#65`), §3.3 won't-fix/stale/docs closures, and §4 labelling.
 - **Scope:** release train, issue closures, what to adopt from the community fork, and the
   `material_ui` migration.
 - **Standalone plan:** this file is the public action list and stands alone.
@@ -20,8 +20,8 @@ release item. Everything here is a decision or a measurement; where the two diff
 | Release | Contents | Gate |
 | --- | --- | --- |
 | **1.1.0** | **Shipped (10 Dec 2026)** (`v1.1.0`, `6a230d9`, `#165` closed; `flutter_markdown_plus_latex 1.1.0`, `v1.1.0`, `3586dfb`, `#17` closed). Landed `#190` (`PR #198`), `#158–#161` (`PR #199`), `#162/#163` (`PR #197`), `#175` (`PR #178`), `#176` (`PR #204`), `#181` (`PR #205`), and `#179` (`PR #200`). | **Shipped; `1.1.0` merge freeze lifted.** |
-| **1.1.1** | Strictly patch-safe fixes landed in PR `#208` (`6ceb218`): `#82`, `#180`/`#185`, `#203`, and `#212` (plus issue closures in §3). No link-colour change (`#121` moved to `1.2.0`). | Patch-level: no API change, no floor change. |
-| **1.2.0** | Additive features on the `>=3.35.0` floor: Draft PR `#209` (`#172`/`#109` `StrutStyle` control + `#146` `SelectionArea` separators), `#121` (dark-theme link colour `theme.colorScheme.primary`, moved from `1.1.1` because it changes default Material 3 link colour and requires `formatting.png` regeneration), plus community PRs `#147` and `#148` (and LaTeX PRs `#14` and `#12`). | Minor: additive API allowed. Floor unchanged (`>=3.35.0`). |
+| **1.1.1** | **Shipped (27 Dec 2026)** (`v1.1.1`, `7efa828`, PR `#208` + PR `#213`). Strictly patch-safe fixes: `#82`, `#180`/`#185`, `#203`, and `#212` (plus issue closures in §3). No link-colour change (`#121` landed in `1.2.0`). | Patch-level: no API change, no floor change. |
+| **1.2.0** | **Landed on `main` (release PR `release/1.2.0`):** Additive features on the `>=3.35.0` floor: PR `#209` (`#172`/`#109` `StrutStyle` control + `#146` `SelectionArea` separators), PR `#214` & PR `#217` (`#121` dark-theme link colour `theme.colorScheme.primary` + `formatting.png` regeneration), PR `#216` (`#124` / `#147` `wrapBlockWidget`), and PR `#215` (`#148` / `#65` `paragraphDirectionBuilder`). (LaTeX `#14` and `#12` landed on `flutter_markdown_plus_latex` `main` via PRs `#24` and `#26`, pending LaTeX `1.2.0` release right after Core `1.2.0` publishes and contributor PR closure.) | Minor: additive API allowed. Floor unchanged (`>=3.35.0`). |
 | **2.0.0** | Approved dual-support additive `material_ui` / `cupertino_ui` migration tracked in `#210` (building on `#150` + `#153`, superseding `#145`, preserving `fromTheme(ThemeData)` until `3.0.0`). | Major: raises Compatibility Floor to `flutter: ">=3.47.0"` / `sdk: ^3.13.0` (`1.1.x` remains on `>=3.35.0`). |
 
 **Rules that govern all of them:**
@@ -33,8 +33,8 @@ release item. Everything here is a decision or a measurement; where the two diff
 ## 2. Recommended order of work
 
 1. **`1.1.0` — Shipped (10 Dec 2026).** Merge freeze lifted; `1.1.1`, `1.2.0`, and `2.0.0` are unblocked. `#190` (`PR #198`) is already landed and closed.
-2. **Ship `1.1.1` (PR `#208` landed on `main`; release PR `release/1.1.1`).** Patch-safe fixes (`#82`, `#180`/`#185`, `#203`, `#212`) with no API or floor changes.
-3. **Ship `1.2.0` (Draft PR `#209` + `#121` + `#147`/`#148`).** Additive features on the `>=3.35.0` floor: `#172`/`#109` (`StrutStyle` control), `#146` (`SelectionArea` separators), `#121` (dark-theme link colour with `formatting.png` regeneration on pinned CI), plus community PRs `#147` and `#148` (and LaTeX PRs `#14` and `#12`).
+2. **`1.1.1` — Shipped (27 Dec 2026) (`v1.1.1`, `7efa828`, PR `#208` + PR `#213`).** Patch-safe fixes (`#82`, `#180`/`#185`, `#203`, `#212`) with no API or floor changes.
+3. **Ship `1.2.0` (landed on `main`; release PR `release/1.2.0`).** Additive features on the `>=3.35.0` floor: PR `#209` (`#172`/`#109` `StrutStyle` control, `#146` `SelectionArea` separators), PR `#214` & PR `#217` (`#121` dark-theme link colour with `formatting.png` regeneration on pinned CI), PR `#216` (`#124` / `#147` `wrapBlockWidget`), and PR `#215` (`#148` / `#65` `paragraphDirectionBuilder`). LaTeX `1.2.0` (`#14` and `#12`, already landed on `flutter_markdown_plus_latex` `main` via PRs `#24` and `#26`) releases right after Core `1.2.0` publishes, followed by closing contributor PRs `#14` and `#12`.
 4. **Close the remaining §3.3 won't-fix / stale / docs-backed items and label §4 contested four** (`a11y`, `platform: web`, `needs repro`, `feature`). (§3.2 already-fixed issues are already closed.)
 5. **Execute `2.0.0` (`#210` `material_ui` / `cupertino_ui` migration).** Rebase `#150` + `#153`, raise Compatibility Floor to `flutter: ">=3.47.0"` / `sdk: ^3.13.0`, expand widget tests (including nested mixed themes), and coordinate the `flutter_markdown_plus_latex` constraint bump.
 
@@ -42,25 +42,20 @@ release item. Everything here is a decision or a measurement; where the two diff
 
 ## 3. Issue dispositions to action
 
-### 3.1 Fix and close — two items, both small
+### 3.1 Fixed and closed — two items, both small
 
-**#82 — API documentation points at a non-existent GitHub issue.** *Landed in PR `#208` for `1.1.1`.*
-Two stale dartdoc links. `lib/src/widget.dart` around lines 169 and 183 point at
-`github.com/flutter/flutter_markdown_plus/issues/311` and `issues/169`. Both 404: wrong organisation,
-and our tracker has never held 311 issues. Fix by pointing both at
-`https://github.com/foresightmobile/flutter_markdown_plus/issues`, or drop the issue numbers and
-describe the constraint in prose (better — issue-number links rot).
-*Acceptance:* no `github.com/flutter/` link remains anywhere in `lib/`; a test or an assert is not
-needed, but run `dart doc` and check no 404 target remains.
+**#82 — API documentation points at a non-existent GitHub issue.** *Landed in PR `#208`, shipped in `1.1.1` (closed).*
+Two stale dartdoc links in `lib/src/widget.dart` previously pointed at `github.com/flutter/flutter_markdown_plus/issues/311` and `issues/169`.
+*Verified:* both links were replaced with inline layout and alignment notes; no `github.com/flutter/` link remains anywhere in `lib/`, and `dart doc` passes with 0 warnings.
 
-**#121 — Dark theme support.** *Moved from `1.1.1` to `1.2.0` (changes default Material 3 link colour and requires `formatting.png` golden regeneration on pinned CI).*
-Most colours already derive from `ThemeData`. The remaining gap is one hardcoded link colour:
-`a: const TextStyle(color: Colors.blue)` in `lib/src/style_sheet.dart`, in both `fromTheme` and the
-large variant. `test/style_sheet_test.dart` currently **pins** `Colors.blue`, so the test is asserting
-the bug.
-*Acceptance:* link colour derives from `theme.colorScheme.primary`; the dark-theme test asserts the
-link colour changes between `ThemeData.light()` and `ThemeData.dark()`; the old `expect(..., Colors.blue)`
-assertion is gone; `formatting.png` golden regenerated on pinned CI.
+**#121 — Dark theme support.** *Landed in PR `#214` & PR `#217` for `1.2.0` (closed).*
+Most colours already derived from `ThemeData`, leaving one hardcoded link colour (`Colors.blue`) in
+`lib/src/style_sheet.dart` (`fromTheme` and `largeFromTheme`) that `test/style_sheet_test.dart`
+previously pinned.
+*Verified:* link colour now derives from `theme.colorScheme.primary`; `test/dark_theme_link_test.dart`
+and `test/style_sheet_test.dart` assert that light and dark `ThemeData` link colours follow
+`theme.colorScheme.primary`, the old `Colors.blue` pin is gone, and `formatting.png` golden was
+regenerated on `macos-26` CI (PR `#217`).
 
 Both are honest "fixed in flutter_markdown_plus" moments with our own tests behind them.
 
@@ -150,7 +145,7 @@ The reasoning must be ours.
 | #56 | Screenreader: ignore bullet points and icons | Real accessibility request. The ask is an **opt-out** (`excludeFromSemantics` / custom `semanticsLabel` on the marker), not unconditional suppression. The counter-argument ("markers are real text nodes") answers a different question. | Label `a11y`. Design a documented opt-out. |
 | #75 | Markdown not properly rendered in Safari | Unreproducible is not invalid. We claim web support. | Label `platform: web`, `needs repro`, `help wanted`. |
 | #110 | Checkboxes aren't checkable | The premise (the source string is immutable) is right and the conclusion does not follow. The renderer need not hold state — an `onTapTaskList`-style callback with consumer-supplied state is a normal pattern. | Label `feature`. Decide yes/no as a feature, not as "not a bug". |
-| #65 | Support RTL | "Works via ambient `Directionality`" and "we chose not to do dedicated RTL" are different answers, and the first may not match the reporter's experience. | Either post a working repro snippet and close, or label `feature` and keep. Do not close with someone else's wording. |
+| #65 | Support RTL | "Works via ambient `Directionality`" and "we chose not to do dedicated RTL" are different answers, and the first may not match the reporter's experience. `1.2.0` (PR `#215`, adopting `#148`) added optional `paragraphDirectionBuilder` for per-paragraph RTL/LTR control; automatic detection without a callback remains unaddressed. | Share `paragraphDirectionBuilder` in `#65` and confirm with the community whether automatic bidi detection is still wanted (`feature` label if kept open). Do not close with someone else's wording. |
 
 ---
 
@@ -215,8 +210,8 @@ Checked, so nobody looks twice:
 | #46, #48, #58, #62, #72, #81, #99 | "fixed" | No — those fixes were **ours**, already in our code before it forked. All closed in §3.2. |
 | #82 | "fixed" | No — it is **not** fixed in `zuraffa_markdown` (`4bfd78a` still has `github.com/flutter/` links). Fixed in our PR `#208` (`1.1.1`). |
 | #61 | "fixed" | No — it changed nothing on the blamed code path. |
-| #60, #121 | "fixed" | No — `#121` is still hardcoded to `Colors.blue` in `4bfd78a`. Fixed in our `1.2.0` plan (§3.1). |
-| #146 | "planned" | No — the "~45-line fix" it cites is **ours**; staged in our Draft PR `#209` (`1.2.0`). |
+| #60, #121 | "fixed" | No — `#121` was still hardcoded to `Colors.blue` in `4bfd78a`. Fixed in our `1.2.0` release (PR `#214` + PR `#217`). |
+| #146 | "planned" | No — the "~45-line fix" it cites is **ours**; landed in PR `#209` (`1.2.0`). |
 | #63, #64, #152 | "planned" (two of them P0) | No — we already fixed and closed all three. |
 | The other 40 "planned" | planned | No code exists. |
 | The 35 "declined" | declined | Nothing to take; see §3.3 and §4 for our own calls. |
