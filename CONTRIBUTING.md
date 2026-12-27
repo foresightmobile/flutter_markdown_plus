@@ -87,9 +87,10 @@ What that means in practice:
 - **Main entry point** (`lib/flutter_markdown_plus.dart`) — exports the three
   main modules: builder, style_sheet, and widget.
 - **Widget layer** (`lib/src/widget.dart`) — `Markdown` (scrollable with
-  padding), `MarkdownBody` (non-scrolling, for embedding), and `MarkdownRaw`
-  (base widget without Material theming), plus callback typedefs for link taps,
-  selection changes, and custom builders.
+  padding, or `noScroll: true` for a non-scrolling `Column`), `MarkdownBody`
+  (non-scrolling, for embedding), and `MarkdownWidget` (the abstract base
+  widget), plus callback typedefs for link taps, selection changes, and custom
+  builders.
 - **Builder layer** (`lib/src/builder.dart`) — `MarkdownBuilder` converts
   markdown AST nodes into Flutter widgets, handling all elements (headers,
   paragraphs, lists, tables, images, etc.), text styling, link handling, and
