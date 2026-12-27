@@ -4,7 +4,7 @@
 
 import 'package:cupertino_ui/cupertino_ui.dart' as cui;
 // ignore: deprecated_member_use
-import 'package:flutter/cupertino.dart' show CupertinoTheme, InheritedCupertinoTheme;
+import 'package:flutter/cupertino.dart' show CupertinoLocalizations, CupertinoTheme, InheritedCupertinoTheme;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' show MaterialLocalizations, Theme;
 import 'package:flutter/widgets.dart';
@@ -66,12 +66,20 @@ MarkdownStyleSheet cupertinoStyleSheetOf(BuildContext context) => usesCupertinoU
 
 /// Whether the text selection toolbar at [context] should come from `package:material_ui`.
 ///
-/// The toolbar looks up its labels in [MaterialLocalizations] (or `CupertinoLocalizations` on Apple platforms), and
-/// the legacy and `package:material_ui` toolbars look up different localization types. This picks the
-/// `package:material_ui` toolbar only when the legacy [MaterialLocalizations] are missing and the
-/// `package:material_ui` or `package:cupertino_ui` ones are present, as in a `package:material_ui` `MaterialApp`.
-/// Otherwise it keeps the legacy toolbar, as in 1.x.
-bool usesMaterialUiLocalizations(BuildContext context) =>
-    Localizations.of<MaterialLocalizations>(context, MaterialLocalizations) == null &&
-    (Localizations.of<mui.MaterialLocalizations>(context, mui.MaterialLocalizations) != null ||
-        Localizations.of<cui.CupertinoLocalizations>(context, cui.CupertinoLocalizations) != null);
+/// The legacy and `package:material_ui` toolbars look up their labels in different localization types, and throw when
+/// theirs are missing: `CupertinoLocalizations` on iOS and macOS, `MaterialLocalizations` elsewhere. A family is usable
+/// when the app provides the localizations its toolbar needs on the platform of that family's theme.
+///
+/// When only one family is usable, this picks it. When both are, the theme that applies at [context] decides, as in
+/// [usesMaterialUiTheme]. When neither is, this returns false, so the legacy toolbar reports the missing localizations
+/// as in 1.x.
+bool usesMaterialUiLocalizations(BuildContext context) {
+  bool isApple(TargetPlatform platform) => platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+  final bool legacyReady = isApple(Theme.of(context).platform)
+      ? Localizations.of<CupertinoLocalizations>(context, CupertinoLocalizations) != null
+      : Localizations.of<MaterialLocalizations>(context, MaterialLocalizations) != null;
+  final bool materialUiReady = isApple(mui.Theme.of(context).platform)
+      ? Localizations.of<cui.CupertinoLocalizations>(context, cui.CupertinoLocalizations) != null
+      : Localizations.of<mui.MaterialLocalizations>(context, mui.MaterialLocalizations) != null;
+  return materialUiReady && (!legacyReady || usesMaterialUiTheme(context));
+}

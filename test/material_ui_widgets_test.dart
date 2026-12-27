@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart' as cui;
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -31,14 +32,32 @@ code that is long enough to need a horizontal scrollbar code that is long enough
 ```
 ''';
 
-Widget _materialUiApp(Widget home, {Brightness brightness = Brightness.dark}) => mui.MaterialApp(
+// What an app gets when it lists the delegates of both libraries.
+const List<LocalizationsDelegate<dynamic>> _bothLocalizations = <LocalizationsDelegate<dynamic>>[
+  DefaultMaterialLocalizations.delegate,
+  DefaultCupertinoLocalizations.delegate,
+  mui.DefaultMaterialLocalizations.delegate,
+  cui.DefaultCupertinoLocalizations.delegate,
+];
+
+Widget _materialUiApp(
+  Widget home, {
+  Brightness brightness = Brightness.dark,
+  List<LocalizationsDelegate<dynamic>>? localizationsDelegates,
+}) => mui.MaterialApp(
+  localizationsDelegates: localizationsDelegates,
   theme: mui.ThemeData(colorScheme: const mui.ColorScheme.light(primary: _lightPrimary)),
   darkTheme: mui.ThemeData(colorScheme: const mui.ColorScheme.dark(primary: _primary)),
   themeMode: brightness == Brightness.dark ? mui.ThemeMode.dark : mui.ThemeMode.light,
   home: mui.Scaffold(body: home),
 );
 
-Widget _legacyApp(Widget home, {Brightness brightness = Brightness.dark}) => MaterialApp(
+Widget _legacyApp(
+  Widget home, {
+  Brightness brightness = Brightness.dark,
+  List<LocalizationsDelegate<dynamic>>? localizationsDelegates,
+}) => MaterialApp(
+  localizationsDelegates: localizationsDelegates,
   theme: ThemeData(colorScheme: const ColorScheme.light(primary: _lightPrimary)),
   darkTheme: ThemeData(colorScheme: const ColorScheme.dark(primary: _primary)),
   themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
@@ -200,6 +219,63 @@ void defineTests() {
       expect(editable.selectionColor, _primary.withValues(alpha: 0.4));
       // The selection handles come from material_ui, so they are painted with its theme.
       expect(editable.selectionControls, same(mui.materialTextSelectionHandleControls));
+    });
+
+    testWidgets('table scrollbar gets tableScrollbarThumbVisibility', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _materialUiApp(
+          Markdown(
+            data: '|col1|col2|\n|-|-|\n|cell 1|cell 2|',
+            styleSheet: MarkdownStyleSheet(
+              tableColumnWidth: const FixedColumnWidth(180),
+              tableScrollbarThumbVisibility: true,
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.widget<mui.Scrollbar>(find.byType(mui.Scrollbar)).thumbVisibility, isTrue);
+    });
+
+    testWidgets('selectable text gets the text alignment', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _materialUiApp(
+          MarkdownBody(
+            data: 'centred',
+            selectable: true,
+            styleSheet: MarkdownStyleSheet(textAlign: WrapAlignment.center),
+          ),
+        ),
+      );
+
+      expect(tester.widget<mui.SelectableText>(find.byType(mui.SelectableText)).textAlign, TextAlign.center);
+    });
+
+    testWidgets('selecting text calls onSelectionChanged', (WidgetTester tester) async {
+      String? selected;
+      await tester.pumpWidget(
+        _materialUiApp(
+          MarkdownBody(
+            data: 'word',
+            selectable: true,
+            onSelectionChanged: (String? text, TextSelection selection, SelectionChangedCause? cause) =>
+                selected = selection.textInside(text!),
+          ),
+        ),
+      );
+      await tester.longPress(find.byType(mui.SelectableText));
+      await tester.pumpAndSettle();
+
+      expect(selected, 'word');
+    });
+
+    testWidgets('tapping selectable text calls onTapText', (WidgetTester tester) async {
+      int taps = 0;
+      await tester.pumpWidget(_materialUiApp(MarkdownBody(data: 'word', selectable: true, onTapText: () => taps++)));
+      await tester.tap(find.byType(mui.SelectableText));
+      await tester.pumpAndSettle();
+
+      expect(taps, 1);
     });
 
     testWidgets('Markdown ListView allows independent horizontal drag on wide code block under material_ui', (
@@ -373,6 +449,106 @@ void defineTests() {
         expect(find.byType(mui.AdaptiveTextSelectionToolbar), findsNothing);
       });
     }
+
+    testWidgets(
+      'dark material_ui MaterialApp with both localization families opens a dark material_ui context menu',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          _materialUiApp(const MarkdownBody(data: _data, selectable: true), localizationsDelegates: _bothLocalizations),
+        );
+        await _openContextMenu(tester);
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(mui.AdaptiveTextSelectionToolbar), findsOneWidget);
+        expect(find.byType(AdaptiveTextSelectionToolbar), findsNothing);
+        if (defaultTargetPlatform == TargetPlatform.android) {
+          final mui.Material background = tester.widget<mui.Material>(
+            find
+                .descendant(of: find.byType(mui.AdaptiveTextSelectionToolbar), matching: find.byType(mui.Material))
+                .first,
+          );
+          expect(background.color, const Color(0xFF121212));
+        }
+      },
+      variant: const TargetPlatformVariant(<TargetPlatform>{
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+        TargetPlatform.linux,
+      }),
+    );
+
+    testWidgets('legacy MaterialApp with both localization families keeps the legacy context menu', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _legacyApp(
+          // The toolbar opens in the app's overlay, so this nested theme does not apply to it.
+          mui.Theme(
+            data: mui.ThemeData.dark(),
+            child: const MarkdownBody(data: _data, selectable: true),
+          ),
+          localizationsDelegates: _bothLocalizations,
+        ),
+      );
+      await _openContextMenu(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AdaptiveTextSelectionToolbar), findsOneWidget);
+      expect(find.byType(mui.AdaptiveTextSelectionToolbar), findsNothing);
+    }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.android, TargetPlatform.iOS}));
+
+    // A theme added by `MaterialApp.builder` is above the overlay, so it does apply to the toolbar. The toolbar must
+    // still come from the library whose localizations the app has.
+    testWidgets('legacy MaterialApp with a material_ui Theme above its overlay keeps the legacy context menu', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (BuildContext context, Widget? child) => mui.Theme(data: mui.ThemeData.dark(), child: child!),
+          home: const Scaffold(body: MarkdownBody(data: _data, selectable: true)),
+        ),
+      );
+      await _openContextMenu(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AdaptiveTextSelectionToolbar), findsOneWidget);
+      expect(find.byType(mui.AdaptiveTextSelectionToolbar), findsNothing);
+    }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.android, TargetPlatform.iOS}));
+
+    testWidgets('material_ui MaterialApp with a legacy Theme above its overlay keeps the material_ui context menu', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        mui.MaterialApp(
+          builder: (BuildContext context, Widget? child) => Theme(data: ThemeData.dark(), child: child!),
+          home: const mui.Scaffold(body: MarkdownBody(data: _data, selectable: true)),
+        ),
+      );
+      await _openContextMenu(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(mui.AdaptiveTextSelectionToolbar), findsOneWidget);
+      expect(find.byType(AdaptiveTextSelectionToolbar), findsNothing);
+    }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.android, TargetPlatform.iOS}));
+
+    testWidgets('legacy Material localizations alone do not select the legacy context menu on iOS', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        mui.MaterialApp(
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[DefaultMaterialLocalizations.delegate],
+          builder: (BuildContext context, Widget? child) => Theme(data: ThemeData.dark(), child: child!),
+          home: const mui.Scaffold(body: MarkdownBody(data: _data, selectable: true)),
+        ),
+      );
+      await _openContextMenu(tester);
+
+      // The legacy iOS toolbar would need the legacy Cupertino localizations.
+      expect(tester.takeException(), isNull);
+      expect(find.byType(mui.AdaptiveTextSelectionToolbar), findsOneWidget);
+      expect(find.byType(AdaptiveTextSelectionToolbar), findsNothing);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('legacy MaterialApp with nested material_ui Theme picks mui.Theme and keeps legacy context menu', (
       WidgetTester tester,

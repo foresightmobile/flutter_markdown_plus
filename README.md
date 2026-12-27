@@ -211,9 +211,15 @@ MarkdownBody(
 | `MarkdownStyleSheet.fromCupertinoTheme` | `MarkdownStyleSheet.fromCupertinoUiTheme` |
 
 The widgets the package builds itself follow the same theme. Under a
-`material_ui` theme, selectable text, its selection handles and its default
-selection toolbar come from `material_ui`, as do the scrollbars on code blocks
-and wide tables.
+`material_ui` theme, selectable text and its selection handles come from
+`material_ui`, as do the scrollbars on code blocks and wide tables.
+
+The default selection toolbar opens in the app's overlay, so it follows the
+app's own theme and also needs that library's localizations. A `material_ui`
+`MaterialApp` gets the `material_ui` toolbar, even if it lists the
+`flutter_localizations` delegates too. A `material_ui` `Theme` nested in an app
+that only has the `flutter/material.dart` localizations gets the
+`flutter/material.dart` toolbar.
 
 `flutter_markdown_plus` 2.0.0 requires Flutter 3.47.0 / Dart 3.13.0 or later.
 Projects on older Flutter versions keep resolving `1.2.x` (`>=3.35.0`).

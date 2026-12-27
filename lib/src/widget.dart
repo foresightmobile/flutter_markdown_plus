@@ -338,10 +338,11 @@ abstract class MarkdownWidget extends StatefulWidget {
 
   /// Builds the text selection toolbar when [selectable] is set to true.
   ///
-  /// Defaults to the platform-adaptive Flutter text selection toolbar, from
-  /// `package:material_ui` when the app provides its localizations instead of
-  /// the legacy `flutter/material.dart` ones. Set this to null to suppress the
-  /// text selection context menu.
+  /// Defaults to the platform-adaptive Flutter text selection toolbar. It comes
+  /// from `package:material_ui` or the legacy `flutter/material.dart` library,
+  /// whichever the app provides localizations for. When the app provides both,
+  /// the app's theme decides. Set this to null to suppress the text selection
+  /// context menu.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
   static Widget _defaultContextMenuBuilder(BuildContext context, EditableTextState editableTextState) {
