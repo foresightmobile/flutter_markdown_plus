@@ -1,3 +1,13 @@
+## 1.1.1
+
+* Replaced nonexistent `MarkdownRaw` and `MarkdownStyle` references in `README.md` and `CONTRIBUTING.md` with the exported widget and stylesheet API (`Markdown`, `MarkdownBody`, `MarkdownWidget`, `MarkdownStyleSheet`, `MarkdownStyleSheetBaseTheme`) (fixes #212)
+* Replaced stale `github.com/flutter/flutter_markdown_plus` links in `lib/src/widget.dart` dartdoc with inline layout and alignment notes (resolves #82)
+* Updated `validate.sh` to enforce active `test/all.dart` imports for every `test/*_test.dart` file and run `test/all.dart` in CI, and registered nested span tests in `test/inline_widget_test.dart` (resolves #180)
+* Fixed order-dependent `ImageStreamCompleterHandle` teardown leaks in `test/image_test.dart` and corrected the web-only test skip condition (resolves #203)
+
+**Thanks to our contributors:**
+* [@vitor-correia](https://github.com/vitor-correia) for wiring `test/all.dart` CI enforcement and registering nested span tests in `test/inline_widget_test.dart` (#185)
+
 ## 1.1.0
 
 * Raised the Compatibility Floor — the oldest Flutter version the package declares support for — from Flutter `>=3.27.1` to `>=3.35.0`, with the Dart `sdk` lower bound moving to `^3.9.0`, the Dart version bundled with Flutter 3.35.0. Anyone on Flutter older than 3.35.0 keeps resolving 1.0.12. (#154)

@@ -4,12 +4,12 @@
 release. It records what has been decided, in what order, and what "done" looks like for each item.
 Everything here is a decision or a measurement; where the two differ it says which.
 
-- **Status:** updated **10 Dec 2026**.
+- **Status:** updated **27 Dec 2026**.
   - **Shipped:** `flutter_markdown_plus 1.1.0` (`v1.1.0`, `6a230d9`, `#165` closed) and `flutter_markdown_plus_latex 1.1.0` (`v1.1.0`, `3586dfb`, `#17` closed) published on pub.dev.
-  - **Landed since 25 Nov 2026:** `#190` (`PR #198`), `#158–#161` (`PR #199`), `#162/#163` (`PR #197`), `#175` (`PR #178`), `#176` (`PR #204`), `#181` (`PR #205`), and `#179` (`PR #200`).
-  - **In flight:** Draft PR `#208` (`1.1.1`) and Draft PR `#209` (`1.2.0`) are open; `#210` tracks the approved `2.0.0` `material_ui` / `cupertino_ui` dual-support migration.
+  - **Landed since `1.1.0`:** PR `#208` (`6ceb218`) landed `#82`, `#180`/`#185`, `#203`, and `#212` for `1.1.1` (alongside prior `1.1.0` landings `#190` / `PR #198`, `#158–#161` / `PR #199`, `#162/#163` / `PR #197`, `#175` / `PR #178`, `#176` / `PR #204`, `#181` / `PR #205`, and `#179` / `PR #200`).
+  - **In flight:** `1.1.1` release PR (`release/1.1.1`), Draft PR `#209` (`1.2.0`), and `#210` tracking the approved `2.0.0` `material_ui` / `cupertino_ui` dual-support migration.
   - **Closed:** 12 verified `1.0.x`/`1.1.0` fixed issues (§3.2, alongside `#62` and `#72` closed 30 Nov) plus superseded PR `#145`.
-  - **Remaining:** §3.1 fixes (`#82` in `#208`, `#121` in `1.2.0`), §3.3 won't-fix/stale/docs closures, and §4 labelling.
+  - **Remaining:** §3.1 `#121` in `1.2.0` (`#82` and `#212` fixed in PR `#208` for `1.1.1`), §3.3 won't-fix/stale/docs closures, and §4 labelling.
 - **Scope:** release train, issue closures, what to adopt from the community fork, and the
   `material_ui` migration.
 - **Standalone plan:** this file is the public action list and stands alone.
@@ -21,7 +21,7 @@ Everything here is a decision or a measurement; where the two differ it says whi
 | Release | Contents | Gate |
 | --- | --- | --- |
 | **1.1.0** | **Shipped (10 Dec 2026)** (`v1.1.0`, `6a230d9`, `#165` closed; `flutter_markdown_plus_latex 1.1.0`, `v1.1.0`, `3586dfb`, `#17` closed). Landed `#190` (`PR #198`), `#158–#161` (`PR #199`), `#162/#163` (`PR #197`), `#175` (`PR #178`), `#176` (`PR #204`), `#181` (`PR #205`), and `#179` (`PR #200`). | **Shipped; `1.1.0` merge freeze lifted.** |
-| **1.1.1** | Strictly patch-safe fixes: `#82`, `#180`/`#185`, and `#203` in Draft PR `#208` (plus issue closures in §3). No link-colour change (`#121` moved to `1.2.0`). | Patch-level: no API change, no floor change. |
+| **1.1.1** | Strictly patch-safe fixes landed in PR `#208` (`6ceb218`): `#82`, `#180`/`#185`, `#203`, and `#212` (plus issue closures in §3). No link-colour change (`#121` moved to `1.2.0`). | Patch-level: no API change, no floor change. |
 | **1.2.0** | Additive features on the `>=3.35.0` floor: Draft PR `#209` (`#172`/`#109` `StrutStyle` control + `#146` `SelectionArea` separators), `#121` (dark-theme link colour `theme.colorScheme.primary`, moved from `1.1.1` because it changes default Material 3 link colour and requires `formatting.png` regeneration), plus community PRs `#147` and `#148` (and LaTeX PRs `#14` and `#12`). | Minor: additive API allowed. Floor unchanged (`>=3.35.0`). |
 | **2.0.0** | Approved dual-support additive `material_ui` / `cupertino_ui` migration tracked in `#210` (building on `#150` + `#153`, superseding `#145`, preserving `fromTheme(ThemeData)` until `3.0.0`). | Major: raises Compatibility Floor to `flutter: ">=3.47.0"` / `sdk: ^3.13.0` (`1.1.x` remains on `>=3.35.0`). |
 
@@ -34,7 +34,7 @@ Everything here is a decision or a measurement; where the two differ it says whi
 ## 2. Recommended order of work
 
 1. **`1.1.0` — Shipped (10 Dec 2026).** Merge freeze lifted; `1.1.1`, `1.2.0`, and `2.0.0` are unblocked. `#190` (`PR #198`) is already landed and closed.
-2. **Ship `1.1.1` (Draft PR `#208`).** Patch-safe fixes (`#82`, `#180`/`#185`, `#203`) with no API or floor changes.
+2. **Ship `1.1.1` (PR `#208` landed on `main`; release PR `release/1.1.1`).** Patch-safe fixes (`#82`, `#180`/`#185`, `#203`, `#212`) with no API or floor changes.
 3. **Ship `1.2.0` (Draft PR `#209` + `#121` + `#147`/`#148`).** Additive features on the `>=3.35.0` floor: `#172`/`#109` (`StrutStyle` control), `#146` (`SelectionArea` separators), `#121` (dark-theme link colour with `formatting.png` regeneration on pinned CI), plus community PRs `#147` and `#148` (and LaTeX PRs `#14` and `#12`).
 4. **Close the remaining §3.3 won't-fix / stale / docs-backed items and label §4 contested four** (`a11y`, `platform: web`, `needs repro`, `feature`). (§3.2 already-fixed issues are already closed.)
 5. **Execute `2.0.0` (`#210` `material_ui` / `cupertino_ui` migration).** Rebase `#150` + `#153`, raise Compatibility Floor to `flutter: ">=3.47.0"` / `sdk: ^3.13.0`, expand widget tests (including nested mixed themes), and coordinate the `flutter_markdown_plus_latex` constraint bump.
@@ -45,7 +45,7 @@ Everything here is a decision or a measurement; where the two differ it says whi
 
 ### 3.1 Fix and close — two items, both small
 
-**#82 — API documentation points at a non-existent GitHub issue.** *Staged in Draft PR `#208` (`1.1.1`).*
+**#82 — API documentation points at a non-existent GitHub issue.** *Landed in PR `#208` for `1.1.1`.*
 Two stale dartdoc links. `lib/src/widget.dart` around lines 169 and 183 point at
 `github.com/flutter/flutter_markdown_plus/issues/311` and `issues/169`. Both 404: wrong organisation,
 and our tracker has never held 311 issues. Fix by pointing both at
@@ -184,13 +184,13 @@ code, no branches and no PRs** — only restated symptoms. Branches it has named
 
 Notes on PR #95 (`10 Dec 2026` audit):
 - **`cd81110` (`lib/src/widget.dart`):** adds `context.findAncestorWidgetOfExactType<sdk_material.Theme>() != null` to pick `AdaptiveTextSelectionToolbar`. This has a nested-theme bug (it matches an outer SDK `Theme` past a closer `material_ui.Theme`) already avoided by our PR `#153` (`usesMaterialUiLocalizations` + nearest-ancestor lookup). Added as a required test case in `#210`; nothing to adopt.
-- **`923561c` (`test/image_test.dart`):** silences `LeakTesting.settings.withIgnored` file-wide for `ImageStreamCompleterHandle` and `Image` instead of fixing the leak. Our `#203` fix in Draft PR `#208` (`1.1.1`) unmounts the widget tree and clears `imageCache` + `clearLiveImages()` cleanly without suppressing leak tracking — **do not adopt `923561c`**.
+- **`923561c` (`test/image_test.dart`):** silences `LeakTesting.settings.withIgnored` file-wide for `ImageStreamCompleterHandle` and `Image` instead of fixing the leak. Our `#203` fix in PR `#208` (`1.1.1`) unmounts the widget tree and clears `imageCache` + `clearLiveImages()` cleanly without suppressing leak tracking — **do not adopt `923561c`**.
 
 ### 5.2 Already landed — `#190` (`PR #198`)
 
 **[Completed in `1.1.0`]** [#190](https://github.com/foresightmobile/flutter_markdown_plus/issues/190)
 (`test/image_test.dart` invalid-scheme condition and Linux leak) landed in `PR #198` and is closed.
-Follow-up leak-tracker hardening (`#203`) is staged in Draft PR `#208` (`1.1.1`).
+Follow-up leak-tracker hardening (`#203`) landed in PR `#208` (`1.1.1`).
 
 ### 5.3 Study for in-flight work — do not merge
 
@@ -214,7 +214,7 @@ Checked, so nobody looks twice:
 | Our ticket | Its disposition | Anything to take? |
 | --- | --- | --- |
 | #46, #48, #58, #62, #72, #81, #99 | "fixed" | No — those fixes were **ours**, already in our code before it forked. All closed in §3.2. |
-| #82 | "fixed" | No — it is **not** fixed in `zuraffa_markdown` (`4bfd78a` still has `github.com/flutter/` links). Fixed in our Draft PR `#208` (`1.1.1`). |
+| #82 | "fixed" | No — it is **not** fixed in `zuraffa_markdown` (`4bfd78a` still has `github.com/flutter/` links). Fixed in our PR `#208` (`1.1.1`). |
 | #61 | "fixed" | No — it changed nothing on the blamed code path. |
 | #60, #121 | "fixed" | No — `#121` is still hardcoded to `Colors.blue` in `4bfd78a`. Fixed in our `1.2.0` plan (§3.1). |
 | #146 | "planned" | No — the "~45-line fix" it cites is **ours**; staged in our Draft PR `#209` (`1.2.0`). |
