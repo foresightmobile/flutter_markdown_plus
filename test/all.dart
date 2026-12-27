@@ -25,6 +25,8 @@ import 'padding_test.dart' as padding_test;
 import 'render_golden_test.dart' as render_golden_test;
 import 'scrollable_test.dart' as scrollable_test;
 import 'selection_area_compatibility_test.dart' as selection_area_test;
+import 'selection_area_test.dart' as selection_area_copy_test;
+import 'strut_style_test.dart' as strut_style_test;
 import 'style_sheet_test.dart' as style_sheet_test;
 import 'table_test.dart' as table_test;
 import 'text_alignment_test.dart' as text_alignment_test;
@@ -56,6 +58,8 @@ void main() {
   render_golden_test.defineTests();
   scrollable_test.defineTests();
   selection_area_test.defineTests();
+  selection_area_copy_test.defineTests();
+  strut_style_test.defineTests();
   style_sheet_test.defineTests();
   table_test.defineTests();
   text_test.defineTests();
