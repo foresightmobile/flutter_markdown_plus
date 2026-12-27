@@ -86,5 +86,49 @@ void defineTests() {
       expect(boldSpan.text, 'bold text');
       expect(boldSpan.style!.fontWeight, FontWeight.bold);
     });
+
+    testWidgets('text after a nested quote keeps the blockquote style', (WidgetTester tester) async {
+      const TextStyle quoteStyle = TextStyle(fontSize: 31, color: Color(0xFF123456));
+      const TextStyle bodyStyle = TextStyle(fontSize: 14, color: Color(0xFF654321));
+
+      await tester.pumpWidget(
+        boilerplate(
+          MarkdownBody(
+            data: '> a\n>\n> > b\n> >\n> > > c\n> >\n> > d\n>\n> e\n\nf',
+            styleSheet: MarkdownStyleSheet(blockquote: quoteStyle, p: bodyStyle),
+          ),
+        ),
+      );
+
+      final Map<String, TextStyle?> styles = <String, TextStyle?>{
+        for (final Text text in tester.widgetList<Text>(find.byType(Text)))
+          text.textSpan!.toPlainText(): text.textSpan!.style,
+      };
+      expect(styles.keys, <String>['a', 'b', 'c', 'd', 'e', 'f']);
+      for (final String quoted in <String>['a', 'b', 'c', 'd', 'e']) {
+        expect(styles[quoted]!.fontSize, quoteStyle.fontSize, reason: quoted);
+        expect(styles[quoted]!.color, quoteStyle.color, reason: quoted);
+      }
+      // The depth returns to zero once the outermost quote ends.
+      expect(styles['f']!.fontSize, bodyStyle.fontSize);
+      expect(styles['f']!.color, bodyStyle.color);
+    });
+
+    testWidgets('the sample with one nested quote styles all three lines', (WidgetTester tester) async {
+      const TextStyle quoteStyle = TextStyle(fontSize: 31, color: Color(0xFF123456));
+      await tester.pumpWidget(
+        boilerplate(
+          MarkdownBody(
+            data: '> a\n>\n> > b\n>\n> c',
+            styleSheet: MarkdownStyleSheet(blockquote: quoteStyle),
+          ),
+        ),
+      );
+
+      final List<Text> texts = tester.widgetList<Text>(find.byType(Text)).toList();
+      expect(texts.map((Text text) => text.textSpan!.toPlainText()), <String>['a', 'b', 'c']);
+      expect(texts.map((Text text) => text.textSpan!.style!.fontSize), everyElement(quoteStyle.fontSize));
+      expect(texts.map((Text text) => text.textSpan!.style!.color), everyElement(quoteStyle.color));
+    });
   });
 }

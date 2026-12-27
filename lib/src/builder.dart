@@ -206,7 +206,8 @@ class MarkdownBuilder implements md.NodeVisitor {
   // The built-in block tags plus the tags of this builder's own block builders.
   final Set<String> _blockTags = <String>{..._kBlockTags};
 
-  bool _isInBlockquote = false;
+  // How many blockquotes enclose the element being visited.
+  int _blockquoteDepth = 0;
 
   /// Returns widgets that display the given Markdown nodes.
   ///
@@ -217,7 +218,7 @@ class MarkdownBuilder implements md.NodeVisitor {
     _tables.clear();
     _inlines.clear();
     _linkHandlers.clear();
-    _isInBlockquote = false;
+    _blockquoteDepth = 0;
 
     _blockTags
       ..clear()
@@ -239,7 +240,7 @@ class MarkdownBuilder implements md.NodeVisitor {
 
     assert(_tables.isEmpty);
     assert(_inlines.isEmpty);
-    assert(!_isInBlockquote);
+    assert(_blockquoteDepth == 0);
     return _blocks.single.children;
   }
 
@@ -269,7 +270,7 @@ class MarkdownBuilder implements md.NodeVisitor {
           start = int.parse(element.attributes['start']!) - 1;
         }
       } else if (tag == 'blockquote') {
-        _isInBlockquote = true;
+        _blockquoteDepth += 1;
       } else if (tag == 'table') {
         _tables.add(_TableElement());
       } else if (tag == 'tr') {
@@ -497,7 +498,7 @@ class MarkdownBuilder implements md.NodeVisitor {
           child = _buildTable();
         }
       } else if (tag == 'blockquote') {
-        _isInBlockquote = false;
+        _blockquoteDepth -= 1;
         child = DecoratedBox(
           decoration: styleSheet.blockquoteDecoration!,
           child: Padding(padding: styleSheet.blockquotePadding!, child: child),
@@ -800,7 +801,7 @@ class MarkdownBuilder implements md.NodeVisitor {
       _inlines.add(
         _InlineElement(
           tag,
-          style: _isInBlockquote ? styleSheet.blockquote : (tag != null ? styleSheet.styles[tag] : null),
+          style: _blockquoteDepth > 0 ? styleSheet.blockquote : (tag != null ? styleSheet.styles[tag] : null),
         ),
       );
     }
