@@ -135,7 +135,7 @@ void defineTests() {
         // Task-list checkboxes are widgets-layer icons coloured by the style sheet.
         final List<Icon> icons = tester.widgetList<Icon>(find.byType(Icon)).toList();
         expect(icons.map((Icon icon) => icon.icon), <IconData>[Icons.check_box, Icons.check_box_outline_blank]);
-        expect(icons.map((Icon icon) => icon.color), everyElement(theme.primaryColor));
+        expect(icons.map((Icon icon) => icon.color), everyElement(theme.colorScheme.primary));
       });
 
       testWidgets('explicit fromMaterialUiTheme & largeFromMaterialUiTheme follow ${brightness.name} theme', (
