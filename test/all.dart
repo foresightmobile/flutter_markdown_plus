@@ -23,6 +23,7 @@ import 'link_test.dart' as link_test;
 import 'list_test.dart' as list_test;
 import 'markdown_body_shrink_wrap_test.dart' as markdown_body_shrink_wrap_test;
 import 'padding_test.dart' as padding_test;
+import 'paragraph_direction_test.dart' as paragraph_direction_test;
 import 'render_golden_test.dart' as render_golden_test;
 import 'scrollable_test.dart' as scrollable_test;
 import 'selection_area_compatibility_test.dart' as selection_area_test;
@@ -58,6 +59,7 @@ void main() {
   list_test.defineTests();
   markdown_body_shrink_wrap_test.defineTests();
   padding_test.defineTests();
+  paragraph_direction_test.defineTests();
   render_golden_test.defineTests();
   scrollable_test.defineTests();
   selection_area_test.defineTests();

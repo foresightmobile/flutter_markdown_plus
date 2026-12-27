@@ -114,6 +114,7 @@ class MarkdownBuilder implements md.NodeVisitor {
     this.fitContent = false,
     this.onSelectionChanged,
     this.onTapText,
+    this.paragraphDirectionBuilder,
     this.forceStrutHeight = true,
     this.contextMenuBuilder,
     this.softLineBreak = false,
@@ -163,6 +164,9 @@ class MarkdownBuilder implements md.NodeVisitor {
 
   /// Default tap handler used when [selectable] is set to true
   final VoidCallback? onTapText;
+
+  /// Optionally selects direction for assembled prose paragraphs.
+  final MarkdownParagraphDirectionBuilder? paragraphDirectionBuilder;
 
   /// Whether the strut height is forced onto every line of a text block.
   ///
@@ -787,11 +791,25 @@ class MarkdownBuilder implements md.NodeVisitor {
     for (final _InlineElement inline in _inlines) {
       if (inline.children.isNotEmpty) {
         final List<Widget> mergedInlines = _mergeInlineChildren(inline.children, textAlign);
-        final Wrap wrap = Wrap(
+        Widget wrap = Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           alignment: blockAlignment,
           children: mergedInlines,
         );
+
+        // The immediate block owner distinguishes prose from headings/code even
+        // when _currentBlockTag still refers to an enclosing list or quote.
+        final String? tag = _blocks.last.tag;
+        if (paragraphDirectionBuilder != null && (tag == 'p' || tag == 'li')) {
+          final List<InlineSpan> spans = mergedInlines.map(_getInlineSpanFromText).whereType<InlineSpan>().toList();
+          if (spans.isNotEmpty) {
+            final InlineSpan paragraph = spans.length == 1 ? spans.single : TextSpan(children: spans);
+            final TextDirection? direction = paragraphDirectionBuilder!(paragraph);
+            if (direction != null) {
+              wrap = Directionality(textDirection: direction, child: wrap);
+            }
+          }
+        }
 
         if (textPadding == EdgeInsets.zero) {
           _addBlockChild(wrap);
