@@ -113,8 +113,8 @@ Standing rules, decided — please hold these:
 - **Stage explicit paths. Never `git add -A`.** Several working files are gitignored on purpose — see
   §8.
 - **The example's `flutter:` floor must not exceed the declared Compatibility Floor**, and a patch
-  release must not raise the floor. `pubspec.yaml` currently declares `sdk: ^3.9.0` /
-  `flutter: ">=3.35.0"`.
+  release must not raise the floor. `pubspec.yaml` currently declares `sdk: ^3.13.0` /
+  `flutter: ">=3.47.0"`.
 - **A CHANGELOG entry belongs under the version heading that already exists**, even when that version
   is itself unreleased. There is no `## Unreleased` convention in this repo.
 - **Say which claims are measurements and which are decisions.** They are different kinds of claim.
@@ -131,7 +131,7 @@ Standing rules, decided — please hold these:
 | **Local `main` drifts behind `origin/main`.** | It has done so by 40+ commits. Branch from `origin/main`, never from local `main`. |
 | **`.pubignore` patterns must be anchored.** | `.pubignore` is used *instead of* `.gitignore` by `pub publish`. A bare `docs/` matches at every depth and would also drop `lib/docs/`, `test/docs/`, `example/docs/`. Use `/docs/`. I shipped exactly this mistake and it took a post-merge read to catch. Verify in both directions with `flutter pub publish --dry-run` — create probe files under `lib/docs/` and `test/docs/`, confirm they still ship, confirm root `docs/` does not. |
 | **Run `flutter pub get` in a new worktree before the first edit.** | A format hook runs after every edit and silently falls back to 80 columns before `.dart_tool/` exists, producing a huge misleading diff. |
-| **`mockito` is pinned to exactly `5.6.4`.** | 5.6.5+ pulls an analyzer that conflicts with the floor SDK's `flutter_test`. Do not raise it until the floor rises. |
+| **`mockito` is `^5.7.0`, no longer pinned.** | It was pinned to exactly `5.6.4` while the floor was Flutter 3.35.0, because 5.6.5+ pulls an analyzer that conflicts with that SDK's `flutter_test`. The 3.47.0 floor removed the conflict. |
 | **The repo is not `dart format`-stable** at any line length without the Dart 3.14 formatter. | Do not hand-format, and do not read a bare `dart format .` diff as meaningful. |
 | **`package:flutter/material.dart` is deprecated** after `v3.47.0-0.0.pre`. | All five `lib/src/*.dart` import it. This will eventually force a major release. Plan it deliberately — without hard third-party dependencies, and without raising the floor in a patch. |
 | **Do not touch another agent's worktree or branch.** | The `worktrees/` directory holds per-branch checkouts that may belong to another session. |
@@ -257,9 +257,9 @@ Configured in `/Users/gareth/.config/mimocode/mimocode.jsonc`.
 | | |
 | --- | --- |
 | `flutter` on PATH | `/Users/gareth/development/flutter/bin/flutter` = **Flutter 3.50.1 / Dart 3.14.0** |
-| Compatibility Floor | **Flutter 3.35.0 / Dart 3.9.0** at `/Users/gareth/development/flutter-versions/flutter-3.35.0/bin/flutter` |
+| Compatibility Floor | **Flutter 3.47.0 / Dart 3.13.0**. Not installed on this machine as of 27 Dec 2026 (only 3.35.0, the 1.2.x floor, is in `/Users/gareth/development/flutter-versions/`); the CI job `Validate (floor, Flutter 3.47.0)` covers it. |
 
-**Both are required.** The floor gate wants every 1.1.0 fix to pass on 3.35.0 before merge. Do not
+**Both are required.** The floor gate wants every change to pass on 3.47.0 before merge. Do not
 assume which is which — run `flutter --version`.
 
 ### Backups on this machine

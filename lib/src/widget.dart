@@ -6,12 +6,15 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'package:material_ui/material_ui.dart' as mui;
 
 import '../flutter_markdown_plus.dart';
 import '_functions_io.dart' if (dart.library.js_interop) '_functions_web.dart';
+import 'theme_family.dart';
 
 /// Signature for callbacks used by [MarkdownWidget] when
 /// [MarkdownWidget.selectable] is set to true and the user changes selection.
@@ -22,8 +25,11 @@ import '_functions_io.dart' if (dart.library.js_interop) '_functions_web.dart';
 /// [text] for the caller to process.
 ///
 /// Used by [MarkdownWidget.onSelectionChanged]
-typedef MarkdownOnSelectionChangedCallback =
-    void Function(String? text, TextSelection selection, SelectionChangedCause? cause);
+typedef MarkdownOnSelectionChangedCallback = void Function(
+  String? text,
+  TextSelection selection,
+  SelectionChangedCause? cause,
+);
 
 /// Signature for callbacks used by [MarkdownWidget] when the user taps a link.
 /// The callback will return the link text, destination, and title from the
@@ -332,11 +338,17 @@ abstract class MarkdownWidget extends StatefulWidget {
 
   /// Builds the text selection toolbar when [selectable] is set to true.
   ///
-  /// Defaults to the platform-adaptive Flutter text selection toolbar. Set this
-  /// to null to suppress the text selection context menu.
+  /// Defaults to the platform-adaptive Flutter text selection toolbar. It comes
+  /// from `package:material_ui` or the legacy `flutter/material.dart` library,
+  /// whichever the app provides localizations for. When the app provides both,
+  /// the app's theme decides. Set this to null to suppress the text selection
+  /// context menu.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
   static Widget _defaultContextMenuBuilder(BuildContext context, EditableTextState editableTextState) {
+    if (usesMaterialUiLocalizations(context)) {
+      return mui.AdaptiveTextSelectionToolbar.editableText(editableTextState: editableTextState);
+    }
     return AdaptiveTextSelectionToolbar.editableText(editableTextState: editableTextState);
   }
 

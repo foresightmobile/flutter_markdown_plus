@@ -4,12 +4,11 @@
 
 import 'dart:js_interop';
 
-import 'package:flutter/cupertino.dart' show CupertinoTheme;
-import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 
 import 'style_sheet.dart';
+import 'theme_family.dart';
 import 'widget.dart';
 
 /// Type for a function that creates image widgets.
@@ -68,16 +67,15 @@ final MarkdownStyleSheet Function(BuildContext, MarkdownStyleSheetBaseTheme?)
 // ignore: prefer_function_declarations_over_variables
 kFallbackStyle = (BuildContext context, MarkdownStyleSheetBaseTheme? baseTheme) {
   final MarkdownStyleSheet result = switch (baseTheme) {
-    MarkdownStyleSheetBaseTheme.platform when _userAgent.toDart.contains('Mac OS X') =>
-      MarkdownStyleSheet.fromCupertinoTheme(CupertinoTheme.of(context)),
-    MarkdownStyleSheetBaseTheme.cupertino => MarkdownStyleSheet.fromCupertinoTheme(CupertinoTheme.of(context)),
-    _ => MarkdownStyleSheet.fromTheme(Theme.of(context)),
+    MarkdownStyleSheetBaseTheme.platform when _userAgent.toDart.contains('Mac OS X') => cupertinoStyleSheetOf(context),
+    MarkdownStyleSheetBaseTheme.cupertino => cupertinoStyleSheetOf(context),
+    _ => materialStyleSheetOf(context),
   };
 
   return result.copyWith(textScaler: MediaQuery.textScalerOf(context));
 };
 
-Widget _handleDataSchemeUri(Uri uri, final double? width, final double? height) {
+Widget _handleDataSchemeUri(Uri uri, double? width, double? height) {
   final String mimeType = uri.data!.mimeType;
   if (mimeType.startsWith('image/')) {
     return Image.memory(

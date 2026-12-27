@@ -57,6 +57,7 @@
 library;
 
 import 'package:flutter/material.dart';
+
 import 'screens/demo_screen.dart';
 import 'screens/home_screen.dart';
 import 'shared/markdown_demo_widget.dart';
@@ -68,11 +69,7 @@ void main() {
       initialRoute: '/',
       home: HomeScreen(),
       onGenerateRoute: (RouteSettings settings) {
-        return MaterialPageRoute<void>(
-          builder: (_) => DemoScreen(
-            child: settings.arguments as MarkdownDemoWidget?,
-          ),
-        );
+        return MaterialPageRoute<void>(builder: (_) => DemoScreen(child: settings.arguments as MarkdownDemoWidget?));
       },
     ),
   );

@@ -19,7 +19,7 @@ on:
 # supports (pubspec `environment.flutter`). FLUTTER_LATEST is the newest
 # verified release; publish.yaml pins the same version.
 env:
-  FLUTTER_FLOOR: '3.35.0'
+  FLUTTER_FLOOR: '3.47.0'
   FLUTTER_LATEST: '3.50.1'
 
 permissions:
@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   validate-floor:
-    name: Validate (floor, Flutter 3.35.0)
+    name: Validate (floor, Flutter 3.47.0)
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:

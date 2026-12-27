@@ -9,8 +9,9 @@ The package is **actively maintained**: bug reports are triaged against the curr
 
 ### Recent highlights
 
+- **`package:material_ui` & `package:cupertino_ui` support (2.0.0)** — themed Markdown in apps built on `material_ui` and `cupertino_ui`, in light and dark mode, with no compatibility bridge (`#210`, `#144`).
+- **Flutter `>=3.47.0` / Dart `^3.13.0` compatibility floor (2.0.0)** — older Flutter SDKs continue resolving `1.2.x` (`>=3.35.0`) or `1.0.12`.
 - **`forceStrutHeight` & inline widget sizing (1.1.0)** — paragraphs containing inline `WidgetSpan`s now let their lines expand instead of clipping, and `forceStrutHeight: false` lets text-only blocks grow naturally with custom fonts and hard line breaks (`#152`).
-- **Flutter `>=3.35.0` / Dart `^3.9.0` compatibility floor (1.1.0)** — older Flutter SDKs continue resolving `1.0.12`.
 - **GitHub alert syntax crash fix (1.1.0)** — `> [!NOTE]` and other alert kinds under `ExtensionSet.gitHubWeb` no longer crash `MarkdownBuilder`, and custom block builders for `div` are supported (`#59`).
 - **`contextMenuBuilder`** — customise or suppress the text-selection toolbar shown when `selectable` is enabled (1.0.10).
 - **`noScroll`** — render `Markdown` in a non-scrolling `Column` for embedding inside an existing scroll view (1.0.8).
@@ -175,6 +176,53 @@ MarkdownBody(
   ),
 );
 ```
+
+## Using with `package:material_ui` and `package:cupertino_ui`
+
+The package works in apps built on
+[`package:material_ui`](https://pub.dev/packages/material_ui) and
+[`package:cupertino_ui`](https://pub.dev/packages/cupertino_ui), as well as in
+apps that still use `package:flutter/material.dart` and
+`package:flutter/cupertino.dart`. You don't need `MaterialUiCompatibilityBridge`.
+
+The default style sheet (when you don't pass `styleSheet`) picks up the app
+theme automatically, in light and dark mode. It reads the nearest `Theme` (or
+`CupertinoTheme`), whichever library that theme comes from.
+
+To start from a `material_ui` or `cupertino_ui` theme and override styles, use
+the corresponding factory:
+
+```dart
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:material_ui/material_ui.dart';
+
+MarkdownBody(
+  data: markdownSource,
+  styleSheet: MarkdownStyleSheet.fromMaterialUiTheme(Theme.of(context)).copyWith(
+    blockquotePadding: const EdgeInsets.all(12),
+  ),
+);
+```
+
+| `flutter/material.dart` / `flutter/cupertino.dart` | `material_ui` / `cupertino_ui` |
+| --- | --- |
+| `MarkdownStyleSheet.fromTheme` | `MarkdownStyleSheet.fromMaterialUiTheme` |
+| `MarkdownStyleSheet.largeFromTheme` | `MarkdownStyleSheet.largeFromMaterialUiTheme` |
+| `MarkdownStyleSheet.fromCupertinoTheme` | `MarkdownStyleSheet.fromCupertinoUiTheme` |
+
+The widgets the package builds itself follow the same theme. Under a
+`material_ui` theme, selectable text and its selection handles come from
+`material_ui`, as do the scrollbars on code blocks and wide tables.
+
+The default selection toolbar opens in the app's overlay, so it follows the
+app's own theme and also needs that library's localizations. A `material_ui`
+`MaterialApp` gets the `material_ui` toolbar, even if it lists the
+`flutter_localizations` delegates too. A `material_ui` `Theme` nested in an app
+that only has the `flutter/material.dart` localizations gets the
+`flutter/material.dart` toolbar.
+
+`flutter_markdown_plus` 2.0.0 requires Flutter 3.47.0 / Dart 3.13.0 or later.
+Projects on older Flutter versions keep resolving `1.2.x` (`>=3.35.0`).
 
 ## Custom Rendering
 

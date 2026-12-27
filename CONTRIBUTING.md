@@ -50,10 +50,10 @@ toolchain last ran `flutter pub get` — in practice the Flutter `stable` CI use
 They cannot also track the Compatibility Floor.
 
 `flutter_test` pins transitive package versions per SDK, so the two toolchains
-want genuinely different resolutions. Flutter 3.50.1 resolves `meta 1.19.0` plus
-a `listen` dependency that nothing in `pubspec.yaml` declares; Flutter 3.35.0
-resolves `meta 1.16.0` and no `listen`. A `pub get` on either toolchain rewrites
-both lockfiles to its own resolution and undoes the other.
+want genuinely different resolutions (for example, different transitive
+`test_api`, `matcher`, and `analyzer` versions between Flutter 3.50.x and
+Flutter 3.47.0). A `pub get` on either toolchain rewrites both lockfiles to its
+own resolution and undoes the other.
 
 What that means in practice:
 
@@ -62,7 +62,7 @@ What that means in practice:
   diff in both lockfiles. That is expected and not a defect.
 - Never hand-edit a lockfile. Regenerate it with `flutter pub get`.
 - The Compatibility Floor is enforced by running `flutter analyze` and
-  `flutter test` on Flutter 3.35.0, not by the committed lockfiles. Do both.
+  `flutter test` on Flutter 3.47.0, not by the committed lockfiles. Do both.
 
 ### Example app
 
@@ -136,7 +136,7 @@ Publishing goes to pub.dev and is **tag-triggered**.
   be unpublished.
 - **CI:** `.github/workflows/flutter.yaml` runs on every push to `main` and every
   PR with a pinned matrix:
-  - `validate-floor`: `./validate.sh` on Flutter `3.35.0` (`ubuntu-latest`,
+  - `validate-floor`: `./validate.sh` on Flutter `3.47.0` (`ubuntu-latest`,
     goldens skipped).
   - `validate-latest`: `./validate.sh --goldens` (`GOLDENS=true`) on Flutter
     `3.50.1` (`macos-26`).
