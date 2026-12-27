@@ -4,11 +4,11 @@ This document records what has been decided, in what order, and what "done" look
 release item. Everything here is a decision or a measurement; where the two differ it says which.
 
 - **Status:** updated **27 Dec 2026**.
-  - **Shipped:** `flutter_markdown_plus 1.1.0` (`v1.1.0`, `6a230d9`, `#165` closed; including `#190` / `PR #198`, `#158–#161` / `PR #199`, `#162/#163` / `PR #197`, `#175` / `PR #178`, `#176` / `PR #204`, `#181` / `PR #205`, and `#179` / `PR #200`), `flutter_markdown_plus 1.1.1` (`v1.1.1`, `7efa828`, PR `#208` + PR `#213`), and `flutter_markdown_plus_latex 1.1.0` (`v1.1.0`, `3586dfb`, `#17` closed) published on pub.dev.
-  - **Landed for `1.2.0` (release PR `release/1.2.0`):** PR `#209` (`#172`/`#109` `StrutStyle` control + `#146` `SelectionArea` separators), PR `#214` & PR `#217` (`#121` dark-theme link colour + `formatting.png` golden regeneration), PR `#216` (`#124` / `#147` `wrapBlockWidget`), and PR `#215` (`#148` / `#65` `paragraphDirectionBuilder`).
-  - **In flight:** `#210` tracking the approved `2.0.0` `material_ui` / `cupertino_ui` dual-support migration, and LaTeX `1.2.0` (`#14` and `#12` landed on `flutter_markdown_plus_latex` `main` via PRs `#24` and `#26`, pending the LaTeX `1.2.0` release right after Core `1.2.0` publishes and contributor PR closure).
-  - **Closed:** `#121` (PR `#214`), `#82`, `#180`, `#203`, `#212` (PR `#208`), `#172`, `#146`, 12 verified `1.0.x`/`1.1.0` fixed issues (§3.2, alongside `#62` and `#72` closed 30 Nov), plus superseded PR `#145`.
-  - **Remaining:** Remaining `1.2.0` issue/PR closures and replies (`#109`, `#124`, `#147`, `#148`, `#65`), §3.3 won't-fix/stale/docs closures, and §4 labelling.
+  - **Shipped:** `flutter_markdown_plus 1.1.0` (`v1.1.0`, `6a230d9`, `#165` closed; including `#190` / `PR #198`, `#158–#161` / `PR #199`, `#162/#163` / `PR #197`, `#175` / `PR #178`, `#176` / `PR #204`, `#181` / `PR #205`, and `#179` / `PR #200`), `flutter_markdown_plus 1.1.1` (`v1.1.1`, `7efa828`, PR `#208` + PR `#213`), `flutter_markdown_plus 1.2.0` (`v1.2.0`, `823b8cf`, PRs `#209`, `#214`–`#218`), and `flutter_markdown_plus_latex 1.1.0` (`v1.1.0`, `3586dfb`, `#17` closed) published on pub.dev.
+  - **Landed for `2.0.0` (release PR `release/2.0.0`):** PR `#219` (`bb431c6`), the `material_ui` / `cupertino_ui` dual-support migration tracked in `#210`, building on `#150` and `#153`.
+  - **Prepared:** `flutter_markdown_plus_latex 1.2.0` (`#14` and `#12` landed via PRs `#24` and `#26`; release PR `#27` merged), pending its `v1.2.0` tag and closure of `#11`, `#12` and `#14`.
+  - **Closed:** `#121` (PR `#214`), `#82`, `#180`, `#203`, `#212` (PR `#208`), `#172`, `#109`, `#146`, `#124`, `#147`, `#148` (`1.2.0`), 12 verified `1.0.x`/`1.1.0` fixed issues (§3.2, alongside `#62` and `#72` closed 30 Nov), plus superseded PR `#145`.
+  - **Remaining:** once `2.0.0` is live, replies and closures for `#144`, `#150`, `#153` and `#210`, then the `flutter_markdown_plus_latex` constraint bump; §3.3 won't-fix/stale/docs closures; and §4 labelling.
 - **Scope:** release train, issue closures, what to adopt from the community fork, and the
   `material_ui` migration.
 - **Standalone plan:** this file is the public action list and stands alone.
@@ -21,8 +21,8 @@ release item. Everything here is a decision or a measurement; where the two diff
 | --- | --- | --- |
 | **1.1.0** | **Shipped (10 Dec 2026)** (`v1.1.0`, `6a230d9`, `#165` closed; `flutter_markdown_plus_latex 1.1.0`, `v1.1.0`, `3586dfb`, `#17` closed). Landed `#190` (`PR #198`), `#158–#161` (`PR #199`), `#162/#163` (`PR #197`), `#175` (`PR #178`), `#176` (`PR #204`), `#181` (`PR #205`), and `#179` (`PR #200`). | **Shipped; `1.1.0` merge freeze lifted.** |
 | **1.1.1** | **Shipped (27 Dec 2026)** (`v1.1.1`, `7efa828`, PR `#208` + PR `#213`). Strictly patch-safe fixes: `#82`, `#180`/`#185`, `#203`, and `#212` (plus issue closures in §3). No link-colour change (`#121` landed in `1.2.0`). | Patch-level: no API change, no floor change. |
-| **1.2.0** | **Landed on `main` (release PR `release/1.2.0`):** Additive features on the `>=3.35.0` floor: PR `#209` (`#172`/`#109` `StrutStyle` control + `#146` `SelectionArea` separators), PR `#214` & PR `#217` (`#121` dark-theme link colour `theme.colorScheme.primary` + `formatting.png` regeneration), PR `#216` (`#124` / `#147` `wrapBlockWidget`), and PR `#215` (`#148` / `#65` `paragraphDirectionBuilder`). (LaTeX `#14` and `#12` landed on `flutter_markdown_plus_latex` `main` via PRs `#24` and `#26`, pending LaTeX `1.2.0` release right after Core `1.2.0` publishes and contributor PR closure.) | Minor: additive API allowed. Floor unchanged (`>=3.35.0`). |
-| **2.0.0** | Approved dual-support additive `material_ui` / `cupertino_ui` migration tracked in `#210` (building on `#150` + `#153`, superseding `#145`, preserving `fromTheme(ThemeData)` until `3.0.0`). | Major: raises Compatibility Floor to `flutter: ">=3.47.0"` / `sdk: ^3.13.0` (`1.1.x` remains on `>=3.35.0`). |
+| **1.2.0** | **Shipped (27 Dec 2026)** (`v1.2.0`, `823b8cf`, release PR `#218`). Additive features on the `>=3.35.0` floor: PR `#209` (`#172`/`#109` `StrutStyle` control + `#146` `SelectionArea` separators), PR `#214` & PR `#217` (`#121` dark-theme link colour `theme.colorScheme.primary` + `formatting.png` regeneration), PR `#216` (`#124` / `#147` `wrapBlockWidget`), and PR `#215` (`#148` / `#65` `paragraphDirectionBuilder`). LaTeX `1.2.0` (`#14` and `#12` via PRs `#24` and `#26`) is prepared (release PR `#27` merged), pending its tag. | Minor: additive API allowed. Floor unchanged (`>=3.35.0`). |
+| **2.0.0** | **Landed on `main`, ready for release (release PR `release/2.0.0`):** PR `#219`, the dual-support additive `material_ui` / `cupertino_ui` migration tracked in `#210` (building on `#150` + `#153`, superseding `#145`, preserving `fromTheme(ThemeData)` until `3.0.0`). | Major: raises Compatibility Floor to `flutter: ">=3.47.0"` / `sdk: ^3.13.0` (`1.2.x` remains on `>=3.35.0`). |
 
 **Rules that govern all of them:**
 - The example's `flutter:` floor must not exceed the declared Compatibility Floor. A patch or minor release on `1.x` must not raise the floor.
@@ -34,9 +34,9 @@ release item. Everything here is a decision or a measurement; where the two diff
 
 1. **`1.1.0` — Shipped (10 Dec 2026).** Merge freeze lifted; `1.1.1`, `1.2.0`, and `2.0.0` are unblocked. `#190` (`PR #198`) is already landed and closed.
 2. **`1.1.1` — Shipped (27 Dec 2026) (`v1.1.1`, `7efa828`, PR `#208` + PR `#213`).** Patch-safe fixes (`#82`, `#180`/`#185`, `#203`, `#212`) with no API or floor changes.
-3. **Ship `1.2.0` (landed on `main`; release PR `release/1.2.0`).** Additive features on the `>=3.35.0` floor: PR `#209` (`#172`/`#109` `StrutStyle` control, `#146` `SelectionArea` separators), PR `#214` & PR `#217` (`#121` dark-theme link colour with `formatting.png` regeneration on pinned CI), PR `#216` (`#124` / `#147` `wrapBlockWidget`), and PR `#215` (`#148` / `#65` `paragraphDirectionBuilder`). LaTeX `1.2.0` (`#14` and `#12`, already landed on `flutter_markdown_plus_latex` `main` via PRs `#24` and `#26`) releases right after Core `1.2.0` publishes, followed by closing contributor PRs `#14` and `#12`.
+3. **`1.2.0` — Shipped (27 Dec 2026) (`v1.2.0`, `823b8cf`, release PR `#218`).** Additive features on the `>=3.35.0` floor (contents in §1). LaTeX `1.2.0` is prepared (release PR `#27` merged); tag it, then close `#11`, `#12` and `#14` on that repository.
 4. **Close the remaining §3.3 won't-fix / stale / docs-backed items and label §4 contested four** (`a11y`, `platform: web`, `needs repro`, `feature`). (§3.2 already-fixed issues are already closed.)
-5. **Execute `2.0.0` (`#210` `material_ui` / `cupertino_ui` migration).** Rebase `#150` + `#153`, raise Compatibility Floor to `flutter: ">=3.47.0"` / `sdk: ^3.13.0`, expand widget tests (including nested mixed themes), and coordinate the `flutter_markdown_plus_latex` constraint bump.
+5. **Release `2.0.0` (`#210`, landed on `main` in PR `#219`; release PR `release/2.0.0`).** Tag `v2.0.0`, confirm it is live on pub.dev, then reply on and close `#144`, `#150` and `#153`. Follow with a `flutter_markdown_plus_latex` release that allows `2.0.0`: its current constraint is `^1.1.0`, so apps using both packages stay on Core `1.2.x` until then.
 
 ---
 
@@ -48,7 +48,7 @@ release item. Everything here is a decision or a measurement; where the two diff
 Two stale dartdoc links in `lib/src/widget.dart` previously pointed at `github.com/flutter/flutter_markdown_plus/issues/311` and `issues/169`.
 *Verified:* both links were replaced with inline layout and alignment notes; no `github.com/flutter/` link remains anywhere in `lib/`, and `dart doc` passes with 0 warnings.
 
-**#121 — Dark theme support.** *Landed in PR `#214` & PR `#217` for `1.2.0` (closed).*
+**#121 — Dark theme support.** *Landed in PR `#214` & PR `#217`, shipped in `1.2.0` (closed).*
 Most colours already derived from `ThemeData`, leaving one hardcoded link colour (`Colors.blue`) in
 `lib/src/style_sheet.dart` (`fromTheme` and `largeFromTheme`) that `test/style_sheet_test.dart`
 previously pinned.
@@ -145,7 +145,7 @@ The reasoning must be ours.
 | #56 | Screenreader: ignore bullet points and icons | Real accessibility request. The ask is an **opt-out** (`excludeFromSemantics` / custom `semanticsLabel` on the marker), not unconditional suppression. The counter-argument ("markers are real text nodes") answers a different question. | Label `a11y`. Design a documented opt-out. |
 | #75 | Markdown not properly rendered in Safari | Unreproducible is not invalid. We claim web support. | Label `platform: web`, `needs repro`, `help wanted`. |
 | #110 | Checkboxes aren't checkable | The premise (the source string is immutable) is right and the conclusion does not follow. The renderer need not hold state — an `onTapTaskList`-style callback with consumer-supplied state is a normal pattern. | Label `feature`. Decide yes/no as a feature, not as "not a bug". |
-| #65 | Support RTL | "Works via ambient `Directionality`" and "we chose not to do dedicated RTL" are different answers, and the first may not match the reporter's experience. `1.2.0` (PR `#215`, adopting `#148`) added optional `paragraphDirectionBuilder` for per-paragraph RTL/LTR control; automatic detection without a callback remains unaddressed. | Share `paragraphDirectionBuilder` in `#65` and confirm with the community whether automatic bidi detection is still wanted (`feature` label if kept open). Do not close with someone else's wording. |
+| #65 | Support RTL | "Works via ambient `Directionality`" and "we chose not to do dedicated RTL" are different answers, and the first may not match the reporter's experience. `1.2.0` (PR `#215`, adopting `#148`) added optional `paragraphDirectionBuilder` for per-paragraph RTL/LTR control; automatic detection without a callback remains unaddressed. | `paragraphDirectionBuilder` was shared in `#65` on 27 Dec 2026. Wait for replies on whether automatic bidi detection is still wanted (`feature` label if kept open). Do not close with someone else's wording. |
 
 ---
 
@@ -186,9 +186,9 @@ Notes on PR #95 (`10 Dec 2026` audit):
 (`test/image_test.dart` invalid-scheme condition and Linux leak) landed in `PR #198` and is closed.
 Follow-up leak-tracker hardening (`#203`) landed in PR `#208` (`1.1.1`).
 
-### 5.3 Study for in-flight work — do not merge
+### 5.3 Studied for `2.0.0` — do not merge
 
-**Ticket #144 / PRs #150 and #153 (`material_ui`), tracked in `#210` (`2.0.0`).** Its #1 and #2 are the same problem space, and its #95 (`cd81110`) touches `AdaptiveTextSelectionToolbar` in `lib/src/widget.dart`.
+**Ticket #144 / PRs #150 and #153 (`material_ui`), tracked in `#210` and landed in PR `#219` (`2.0.0`).** Its #1 and #2 are the same problem space, and its #95 (`cd81110`) touches `AdaptiveTextSelectionToolbar` in `lib/src/widget.dart`.
 
 | Take as an idea | Where | Note |
 | --- | --- | --- |
@@ -218,10 +218,9 @@ Checked, so nobody looks twice:
 
 ### 5.5 Do not take
 
-- **Its dependency set** — two hard third-party theme packages. A general-purpose Markdown renderer
-  must not force every consumer to resolve and ship a theme family.
-- **Its SDK floor** (`flutter >=3.47.0`, `sdk ^3.13.0`) — would drop every consumer on Flutter
-  3.27–3.46 and break the Compatibility Floor rule in §8.
+- **Its dependency set and SDK floor in a `1.x` release** — `material_ui` / `cupertino_ui` need
+  `flutter >=3.47.0` and `sdk ^3.13.0`, which would drop consumers on older Flutter versions and break
+  the Compatibility Floor rule in §8. We made both changes in `2.0.0` instead, for the reasons in §6.
 - **Its version numbering** (1.0.12 → 7.6.2) — fleet alignment with its other packages, not our history.
 - **Its goldens** — regenerate under our own toolchain; our suite is platform-specific and pinned to
   the local Flutter.
@@ -248,15 +247,16 @@ This is not about the fork. It is about the SDK.
 at `package:material_ui/material_ui.dart`. `cupertino.dart` is the same for `package:cupertino_ui`.
 Verified in Flutter 3.50.1 at `packages/flutter/lib/material.dart:17-21`.
 
-All five of our `lib/src/*.dart` files import `package:flutter/material.dart`. The tracking work item
-is **opened (`#210`)**, with the **Option B (dual-support additive architecture)** decisions approved:
+All five of our `lib/src/*.dart` files imported `package:flutter/material.dart` in `1.2.0`. The migration
+is tracked in `#210` and **landed on `main` in PR `#219`** for `2.0.0`, following the approved
+**dual-support additive architecture**:
 
 1. **Dependency shape.** Add `material_ui` and `cupertino_ui` as direct dependencies in `2.0.0`.
    Dart/pub does not support conditional package imports on third-party packages, and a companion-package
    split would break `fromTheme(ThemeData)` and zero-config theming for existing users.
 2. **Floor.** Raise the Compatibility Floor to `flutter: ">=3.47.0"` and `sdk: ^3.13.0` (updating
    `example/pubspec.yaml` and CI floor checks to match), and ship as **`2.0.0`** while keeping
-   `1.1.x` on `>=3.35.0` for older Flutter SDKs.
+   `1.2.x` on `>=3.35.0` for older Flutter SDKs.
 3. **API.** Keep `MarkdownStyleSheet.fromTheme(ThemeData)`, `largeFromTheme`, and
    `fromCupertinoTheme` intact so legacy `package:flutter/material.dart` apps keep working identically.
    Add `fromMaterialUiTheme`, `largeFromMaterialUiTheme`, and `fromCupertinoUiTheme` (building on
@@ -266,12 +266,12 @@ is **opened (`#210`)**, with the **Option B (dual-support additive architecture)
    so `material_ui` consumers see zero warnings, and defer removing legacy `flutter/material.dart`
    support to `3.0.0`.
 
-**Testing & companion packages (`#210`):** expand widget tests to cover light + dark themes in both
+**Testing & companion packages (`#210`):** the widget tests in PR `#219` cover light + dark themes in both
 `MaterialApp` families, `IntrinsicColumnWidth` and `Markdown` `ListView` scrollbars, `sup` with
 `mui.SelectableText`, `SelectionArea` under `mui.MaterialApp`, desktop/iOS/Android context menus,
 and **nested mixed themes** (`material_ui.Theme` inside an SDK `MaterialApp` and vice versa).
-Coordinate a `flutter_markdown_plus` constraint bump (`<3.0.0` / `^2.0.0`) on
-`flutter_markdown_plus_latex` when `2.0.0` ships.
+The `flutter_markdown_plus` constraint bump (`<3.0.0` / `^2.0.0`) on `flutter_markdown_plus_latex`
+follows once `2.0.0` ships.
 
 ---
 
@@ -292,7 +292,7 @@ Do not close an issue on the strength of someone else's claim. Verify against ou
 ## 8. Do not do
 
 - Do not raise the Compatibility Floor in a `1.x` patch or minor release.
-- Do not reopen `#145` (superseded by `#210`); rebase `#150` + `#153` onto post-`1.1.0` `main` for `2.0.0`.
+- Do not reopen `#145` (superseded by `#210`), and do not merge `#150` or `#153`: both landed through PR `#219`.
 - Do not `git add -A`. Stage explicit paths; keep local-only files out of tracked commits.
 - Do not comment on external repos to argue about dispositions. Keep the response on our tracker.
 - Do not adopt a change because it exists elsewhere. Adopt it because it is tested here.
