@@ -443,10 +443,9 @@ class MarkdownBuilder implements md.NodeVisitor {
             element.children!.add(md.Text(''));
           }
           Widget bullet;
-          final dynamic el = element.children![0];
-          if (el is md.Element && el.attributes['type'] == 'checkbox') {
-            final bool val = el.attributes.containsKey('checked');
-            bullet = _buildCheckbox(val);
+          final md.Element? checkbox = _taskListCheckbox(element);
+          if (checkbox != null) {
+            bullet = _buildCheckbox(checkbox.attributes.containsKey('checked'));
           } else {
             bullet = _buildBullet(_listIndents.last);
           }
@@ -678,6 +677,18 @@ class MarkdownBuilder implements md.NodeVisitor {
       return mui.Scrollbar(controller: controller, thumbVisibility: thumbVisibility, child: child);
     }
     return Scrollbar(controller: controller, thumbVisibility: thumbVisibility, child: child);
+  }
+
+  /// Returns the checkbox of a task list [item], or null for an ordinary item.
+  ///
+  /// The parser puts the checkbox first in the item or, when the list is loose
+  /// (it has blank lines between its blocks), first in the item's paragraph.
+  md.Element? _taskListCheckbox(md.Element item) {
+    md.Node? first = item.children?.firstOrNull;
+    if (first is md.Element && first.tag == 'p') {
+      first = first.children?.firstOrNull;
+    }
+    return first is md.Element && first.attributes['type'] == 'checkbox' ? first : null;
   }
 
   Widget _buildCheckbox(bool checked) {
