@@ -14,11 +14,20 @@ void defineTests() {
   group('Uri Data Scheme', () {
     testWidgets('should work with image in uri data scheme', (WidgetTester tester) async {
       const String data = '![alt](data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=)';
-      await tester.pumpWidget(boilerplate(const Markdown(data: data)));
+      try {
+        await tester.pumpWidget(boilerplate(const Markdown(data: data)));
 
-      final Iterable<Widget> widgets = tester.allWidgets;
-      final Image image = widgets.firstWhere((Widget widget) => widget is Image) as Image;
-      expect(image.image.runtimeType, MemoryImage);
+        final Iterable<Widget> widgets = tester.allWidgets;
+        final Image image = widgets.firstWhere((Widget widget) => widget is Image) as Image;
+        expect(image.image.runtimeType, MemoryImage);
+      } finally {
+        // The image decodes asynchronously, so clear its cache handles before
+        // the leak check (#203).
+        await tester.pumpWidget(const SizedBox.shrink());
+        imageCache.clear();
+        imageCache.clearLiveImages();
+        await tester.pump();
+      }
     });
 
     testWidgets('should work with base64 text in uri data scheme', (WidgetTester tester) async {
