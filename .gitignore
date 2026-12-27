@@ -50,15 +50,8 @@ flutter_markdown_plus_latex
 # Adversarial review reports (for the lead to read, never committed)
 /.review/
 
-# Local planning and agent docs (Specs live in Slite; see CLAUDE.md)
-# Exceptions: two files are tracked and public-safe, because a working agent pulls them in and
-# they must name no internal tooling, no personal paths, and no memory locations. Kept out of the
-# pub.dev tarball by .pubignore. Everything else in docs/ is local-only — there is a third file in
-# here (continuation-machine-setup.md) that deliberately stays local precisely because it does
-# name those things.
-/docs/*
-!/docs/release-plan.md
-!/docs/continuation.md
+# Local planning notes. User guides live in doc/, which is tracked.
+/docs/
 /.act/
 /AGENTS.md
 /GLOSSARY.md
