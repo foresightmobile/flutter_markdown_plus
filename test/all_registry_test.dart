@@ -8,10 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Guards the aggregated suite against drift.
 ///
-/// `CONTRIBUTING.md` asks that every test file be registered in
-/// `test/all.dart`, but nothing enforced it, and `all.dart` is not run by CI —
-/// so a missing registration went unnoticed. This test runs in the ordinary
-/// `flutter test` run and fails if any `*_test.dart` is absent from `all.dart`.
+/// `validate.sh` checks that every `test/**/*_test.dart` file is imported in
+/// `test/all.dart` and runs `test/all.dart` in CI. This test also runs in the
+/// ordinary `flutter test` run and fails if any top-level `*_test.dart` is
+/// absent from `all.dart`.
 void main() => defineTests();
 
 void defineTests() {

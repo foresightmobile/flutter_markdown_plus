@@ -31,7 +31,7 @@ For historical context, see the [original flutter_markdown package](https://pub.
 - **Links** with a tap callback, and **images** from the network, local files, or bundled assets.
 - **Footnotes** and **emoji** (Unicode or `:shortcode:` syntax).
 - **Text selection** with `onSelectionChanged`, a tap handler, and a customisable selection toolbar via `contextMenuBuilder`.
-- **Three widgets** for different layouts: scrollable `Markdown`, inline `MarkdownBody`, and unstyled `MarkdownRaw`.
+- **Two layout widgets** (plus the abstract `MarkdownWidget` base class): scrollable `Markdown` and inline `MarkdownBody`.
 - **Deep styling** through `MarkdownStyleSheet`, plus **custom element and padding builders** for full control over rendering.
 - **`noScroll`** mode to embed rendered Markdown inside an existing scroll view.
 - Runs on **Android, iOS, web, macOS, Windows, and Linux**.
@@ -121,18 +121,20 @@ instead:
 const MarkdownBody(data: markdownSource);
 ```
 
-By default, Markdown uses the formatting from the current material design theme,
-but it's possible to create your own custom styling. Use the MarkdownStyle class
-to pass in your own style. If you don't want to use Markdown outside of material
-design, use the MarkdownRaw class.
+By default, `Markdown` and `MarkdownBody` use the formatting from the current
+Material theme, or you can pass a `MarkdownStyleSheet` via `styleSheet` to
+define your own styling (set `styleSheetTheme` to
+`MarkdownStyleSheetBaseTheme.cupertino` for Cupertino styling, or `.platform`
+to get Cupertino on Apple platforms and Material elsewhere). Both widgets extend
+the abstract `MarkdownWidget` base class.
 
 ### Choosing a widget
 
 | Widget | Use it when |
 | --- | --- |
-| `Markdown` | You want a standalone, scrollable view of the content. |
+| `Markdown` | You want a standalone, scrollable view of the content (or set `noScroll: true` to lay out as a `Column`). |
 | `MarkdownBody` | You want to embed rendered Markdown inside your own layout; it sizes itself to its content. |
-| `MarkdownRaw` | You want the rendering without Material theming. |
+| `MarkdownWidget` | You want to subclass the abstract base widget to build a custom Markdown container. |
 
 To render inside an existing scroll view (for example a `CustomScrollView` or a
 `Column` in a `SingleChildScrollView`), use `Markdown` with `noScroll: true` so it
