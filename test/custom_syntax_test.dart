@@ -131,6 +131,44 @@ void defineTests() {
     });
   });
 
+  // Block builder tags used to be added to a global list and never removed.
+  testWidgets('a block builder only affects its own widget', (WidgetTester tester) async {
+    List<String> textsIn(WidgetTester tester, Key key) => tester
+        .widgetList<RichText>(find.descendant(of: find.byKey(key), matching: find.byType(RichText)))
+        .map((RichText text) => text.text.toPlainText())
+        .toList();
+
+    const Key customKey = Key('custom');
+    const Key plainKey = Key('plain');
+
+    Widget body({required Key key, bool asBlock = false}) => MarkdownBody(
+      key: key,
+      data: 'before ++middle++ after',
+      inlineSyntaxes: <md.InlineSyntax>[_InsertSyntax()],
+      builders: <String, MarkdownElementBuilder>{if (asBlock) 'ins': _BlockTagBuilder()},
+    );
+
+    await tester.pumpWidget(boilerplate(body(key: customKey, asBlock: true)));
+    expect(textsIn(tester, customKey), <String>['before ', 'middle', ' after']);
+
+    await tester.pumpWidget(boilerplate(body(key: plainKey)));
+    expect(textsIn(tester, plainKey), <String>['before middle after']);
+
+    // Both on screen at once.
+    await tester.pumpWidget(
+      boilerplate(
+        Column(
+          children: <Widget>[
+            body(key: customKey, asBlock: true),
+            body(key: plainKey),
+          ],
+        ),
+      ),
+    );
+    expect(textsIn(tester, customKey), <String>['before ', 'middle', ' after']);
+    expect(textsIn(tester, plainKey), <String>['before middle after']);
+  });
+
   testWidgets('TextSpan and WidgetSpan as children in Text.rich are handled correctly', (WidgetTester tester) async {
     await tester.pumpWidget(
       boilerplate(
@@ -421,4 +459,21 @@ class CustomTagBlockSyntax extends md.BlockSyntax {
     element.attributes['content'] = content;
     return element;
   }
+}
+
+/// Parses `++text++` into an `ins` element.
+class _InsertSyntax extends md.InlineSyntax {
+  _InsertSyntax() : super(r'\+\+(.+?)\+\+');
+
+  @override
+  bool onMatch(md.InlineParser parser, Match match) {
+    parser.addNode(md.Element.text('ins', match[1]!));
+    return true;
+  }
+}
+
+/// Declares its tag a block and keeps the default rendering.
+class _BlockTagBuilder extends MarkdownElementBuilder {
+  @override
+  bool isBlockElement() => true;
 }

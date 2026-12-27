@@ -13,7 +13,7 @@ import 'style_sheet.dart';
 import 'theme_family.dart';
 import 'widget.dart';
 
-final List<String> _kBlockTags = <String>[
+const Set<String> _kBlockTags = <String>{
   'p',
   'h1',
   'h2',
@@ -32,11 +32,9 @@ final List<String> _kBlockTags = <String>[
   'tbody',
   'tr',
   'section',
-];
+};
 
 const List<String> _kListTags = <String>['ul', 'ol'];
-
-bool _isBlockTag(String? tag) => _kBlockTags.contains(tag);
 
 bool _isListTag(String tag) => _kListTags.contains(tag);
 
@@ -204,6 +202,10 @@ class MarkdownBuilder implements md.NodeVisitor {
   final List<GestureRecognizer> _linkHandlers = <GestureRecognizer>[];
   String? _currentBlockTag;
   String? _lastVisitedTag;
+
+  // The built-in block tags plus the tags of this builder's own block builders.
+  final Set<String> _blockTags = <String>{..._kBlockTags};
+
   bool _isInBlockquote = false;
 
   /// Returns widgets that display the given Markdown nodes.
@@ -217,9 +219,12 @@ class MarkdownBuilder implements md.NodeVisitor {
     _linkHandlers.clear();
     _isInBlockquote = false;
 
+    _blockTags
+      ..clear()
+      ..addAll(_kBlockTags);
     builders.forEach((String key, MarkdownElementBuilder value) {
       if (value.isBlockElement()) {
-        _kBlockTags.add(key);
+        _blockTags.add(key);
       }
     });
 
@@ -237,6 +242,8 @@ class MarkdownBuilder implements md.NodeVisitor {
     assert(!_isInBlockquote);
     return _blocks.single.children;
   }
+
+  bool _isBlockTag(String? tag) => _blockTags.contains(tag);
 
   @override
   bool visitElementBefore(md.Element element) {
