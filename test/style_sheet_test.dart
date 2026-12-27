@@ -119,7 +119,8 @@ void defineTests() {
       final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(theme);
 
       // a
-      expect(style.a!.color, Colors.blue);
+      expect(style.a!.color, theme.colorScheme.primary);
+      expect(style.a!.color, isNot(Colors.blue));
 
       // p
       expect(style.p, theme.textTheme.bodyMedium);

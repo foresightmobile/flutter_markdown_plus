@@ -9,6 +9,7 @@ import 'blockquote_test.dart' as blockquote_test;
 import 'context_menu_builder_test.dart' as context_menu_builder_test;
 import 'crash_regression_test.dart' as crash_regression_test;
 import 'custom_syntax_test.dart' as custome_syntax_test;
+import 'dark_theme_link_test.dart' as dark_theme_link_test;
 import 'emphasis_test.dart' as emphasis_test;
 import 'footnote_test.dart' as footnote_test;
 import 'force_strut_height_test.dart' as force_strut_height_test;
@@ -42,6 +43,7 @@ void main() {
   context_menu_builder_test.defineTests();
   crash_regression_test.defineTests();
   custome_syntax_test.defineTests();
+  dark_theme_link_test.defineTests();
   emphasis_test.defineTests();
   footnote_test.defineTests();
   force_strut_height_test.defineTests();
