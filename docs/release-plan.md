@@ -1,13 +1,12 @@
 # Release plan and issue dispositions
 
-**For the agent working this repo.** Read this before touching the issue tracker or planning a
-release. It records what has been decided, in what order, and what "done" looks like for each item.
-Everything here is a decision or a measurement; where the two differ it says which.
+This document records what has been decided, in what order, and what "done" looks like for each
+release item. Everything here is a decision or a measurement; where the two differ it says which.
 
 - **Status:** updated **27 Dec 2026**.
-  - **Shipped:** `flutter_markdown_plus 1.1.0` (`v1.1.0`, `6a230d9`, `#165` closed) and `flutter_markdown_plus_latex 1.1.0` (`v1.1.0`, `3586dfb`, `#17` closed) published on pub.dev.
-  - **Landed since `1.1.0`:** PR `#208` (`6ceb218`) landed `#82`, `#180`/`#185`, `#203`, and `#212` for `1.1.1` (alongside prior `1.1.0` landings `#190` / `PR #198`, `#158–#161` / `PR #199`, `#162/#163` / `PR #197`, `#175` / `PR #178`, `#176` / `PR #204`, `#181` / `PR #205`, and `#179` / `PR #200`).
-  - **In flight:** `1.1.1` release PR (`release/1.1.1`), Draft PR `#209` (`1.2.0`), and `#210` tracking the approved `2.0.0` `material_ui` / `cupertino_ui` dual-support migration.
+  - **Shipped:** `flutter_markdown_plus 1.1.0` (`v1.1.0`, `6a230d9`, `#165` closed; including `#190` / `PR #198`, `#158–#161` / `PR #199`, `#162/#163` / `PR #197`, `#175` / `PR #178`, `#176` / `PR #204`, `#181` / `PR #205`, and `#179` / `PR #200`) and `flutter_markdown_plus_latex 1.1.0` (`v1.1.0`, `3586dfb`, `#17` closed) published on pub.dev.
+  - **Landed since `1.1.0`:** PR `#208` (`6ceb218`) landed `#82`, `#180`/`#185`, `#203`, and `#212`, and PR `#213` (`7efa828`) prepared `1.1.1`.
+  - **In flight:** Draft PR `#209` (`1.2.0`), `#121` (`1.2.0`), and `#210` tracking the approved `2.0.0` `material_ui` / `cupertino_ui` dual-support migration.
   - **Closed:** 12 verified `1.0.x`/`1.1.0` fixed issues (§3.2, alongside `#62` and `#72` closed 30 Nov) plus superseded PR `#145`.
   - **Remaining:** §3.1 `#121` in `1.2.0` (`#82` and `#212` fixed in PR `#208` for `1.1.1`), §3.3 won't-fix/stale/docs closures, and §4 labelling.
 - **Scope:** release train, issue closures, what to adopt from the community fork, and the

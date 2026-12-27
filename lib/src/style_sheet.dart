@@ -252,10 +252,10 @@ class MarkdownStyleSheet {
     );
   }
 
-  /// Creates a [MarkdownStyle] from the [TextStyle]s in the provided [ThemeData].
+  /// Creates a [MarkdownStyleSheet] from the [TextStyle]s in the provided [ThemeData].
   ///
   /// This constructor uses larger fonts for the headings than in
-  /// [MarkdownStyle.fromTheme].
+  /// [MarkdownStyleSheet.fromTheme].
   factory MarkdownStyleSheet.largeFromTheme(ThemeData theme) {
     return MarkdownStyleSheet(
       a: TextStyle(color: theme.colorScheme.primary),
