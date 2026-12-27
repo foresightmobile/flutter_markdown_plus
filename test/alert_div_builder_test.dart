@@ -13,13 +13,12 @@ void main() => defineTests();
 /// for `'div'` receives `visitElementAfterWithContext` for alert blocks.
 ///
 /// Kept in its own file and registered last in `test/all.dart` because
-/// `MarkdownBuilder`'s constructor appends every tag whose builder returns
-/// `isBlockElement() == true` to the global `_kBlockTags` list and never
-/// removes it. Running this test in the same isolate before tests that exercise
-/// unknown `div` containers without a block builder (such as
-/// `test/crash_regression_test.dart` and `test/alert_syntax_test.dart`) would
-/// cause `'div'` to take the block branch instead and make those guards pass
-/// vacuously.
+/// `MarkdownBuilder` used to add the tag of every block builder to a global
+/// list and never remove it. Running this test in the same isolate before tests
+/// that exercise unknown `div` containers without a block builder (such as
+/// `test/crash_regression_test.dart` and `test/alert_syntax_test.dart`) made
+/// those guards pass vacuously. The tags are now per builder, which
+/// `test/custom_syntax_test.dart` guards.
 void defineTests() {
   testWidgets('a block builder registered for div is called for an alert (#59)', (WidgetTester tester) async {
     final _AlertBlockBuilder builder = _AlertBlockBuilder();

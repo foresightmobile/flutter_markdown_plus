@@ -23,9 +23,9 @@ void defineTests() {
       tester.allWidgets.whereType<RichText>().map((RichText w) => w.text.toPlainText());
 
   // The `div` block-builder test for #59 lives in `test/alert_div_builder_test.dart`
-  // because `MarkdownBuilder` permanently adds block-builder tags to the global
-  // `_kBlockTags` list; keeping it separate prevents `'div'` from leaking into
-  // the non-builder `#59` test below under random test ordering.
+  // because `MarkdownBuilder` used to add block-builder tags to a global list,
+  // which could leak `'div'` into the non-builder `#59` test below. The tags are
+  // now per builder; `test/custom_syntax_test.dart` guards that.
   group('#59 alert syntax', () {
     testWidgets('the #59 sample (> [!NOTE] with gitHubWeb) does not throw', (WidgetTester tester) async {
       await tester.pumpWidget(

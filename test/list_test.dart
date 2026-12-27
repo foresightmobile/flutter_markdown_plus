@@ -174,6 +174,92 @@ void defineTests() {
 
       expectTextStrings(widgets, <String>['true', 'Item 1', 'false', 'Item 2']);
     });
+
+    // A list is loose when blank lines separate its blocks. The parser then
+    // wraps each item in a paragraph, with the checkbox inside it.
+    group('loose and nested', () {
+      Widget checkboxBuilder(bool checked) => Text(checked ? '[x]' : '[ ]');
+
+      Future<void> expectStrings(WidgetTester tester, String data, List<String> strings) async {
+        await tester.pumpWidget(boilerplate(MarkdownBody(data: data, checkboxBuilder: checkboxBuilder)));
+        final List<String> actual = tester
+            .widgetList<RichText>(find.byType(RichText))
+            .map((RichText text) => text.text.toPlainText())
+            .toList();
+        expect(actual, strings);
+      }
+
+      testWidgets('tight list', (WidgetTester tester) async {
+        await expectStrings(tester, '- [ ] a\n- [x] b', <String>['[ ]', 'a', '[x]', 'b']);
+      });
+
+      testWidgets('blank line between items', (WidgetTester tester) async {
+        await expectStrings(tester, '- [ ] a\n\n- [x] b', <String>['[ ]', 'a', '[x]', 'b']);
+      });
+
+      testWidgets('blank line between items draws the default checkbox icons', (WidgetTester tester) async {
+        await tester.pumpWidget(boilerplate(const MarkdownBody(data: '- [ ] a\n\n- [x] b')));
+        expect(tester.widgetList<Icon>(find.byType(Icon)).map((Icon icon) => icon.icon), <IconData>[
+          Icons.check_box_outline_blank,
+          Icons.check_box,
+        ]);
+        expect(find.text('•'), findsNothing);
+      });
+
+      testWidgets('ordered list with a blank line between items', (WidgetTester tester) async {
+        await expectStrings(tester, '1. [ ] a\n\n2. [x] b', <String>['[ ]', 'a', '[x]', 'b']);
+      });
+
+      testWidgets('items with several paragraphs', (WidgetTester tester) async {
+        await expectStrings(tester, '- [ ] a\n\n  more a\n\n- [x] b\n\n  more b', <String>[
+          '[ ]',
+          'a',
+          'more a',
+          '[x]',
+          'b',
+          'more b',
+        ]);
+      });
+
+      testWidgets('tight nested list', (WidgetTester tester) async {
+        await expectStrings(tester, '- [ ] a\n  - [x] b\n  - [ ] c\n- [x] d', <String>[
+          '[ ]',
+          'a',
+          '[x]',
+          'b',
+          '[ ]',
+          'c',
+          '[x]',
+          'd',
+        ]);
+      });
+
+      testWidgets('loose nested list', (WidgetTester tester) async {
+        await expectStrings(tester, '- [x] a\n\n  - [ ] b\n\n  - [x] c\n\n- [ ] d', <String>[
+          '[x]',
+          'a',
+          '[ ]',
+          'b',
+          '[x]',
+          'c',
+          '[ ]',
+          'd',
+        ]);
+      });
+
+      testWidgets('ordinary items in a loose list keep their bullets', (WidgetTester tester) async {
+        await expectStrings(tester, '- a\n\n- [x] b\n\n- c\n\n  - [ ] d', <String>[
+          '•',
+          'a',
+          '[x]',
+          'b',
+          '•',
+          'c',
+          '[ ]',
+          'd',
+        ]);
+      });
+    });
   });
 
   group('fitContent', () {

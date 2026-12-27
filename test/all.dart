@@ -81,7 +81,7 @@ void main() {
   uri_test.defineTests();
   visit_element_after_test.defineTests();
   wrap_block_widget_test.defineTests();
-  // Keep last: registers a block builder for `'div'`, which permanently mutates
-  // the global `_kBlockTags` list in `MarkdownBuilder` for the rest of the isolate.
+  // Keep last: registers a block builder for `'div'`, which used to leak into
+  // every later test in the isolate. Block tags are now per builder.
   alert_div_builder_test.defineTests();
 }
