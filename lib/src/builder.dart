@@ -13,7 +13,7 @@ import 'style_sheet.dart';
 import 'theme_family.dart';
 import 'widget.dart';
 
-final List<String> _kBlockTags = <String>[
+const Set<String> _kBlockTags = <String>{
   'p',
   'h1',
   'h2',
@@ -32,11 +32,9 @@ final List<String> _kBlockTags = <String>[
   'tbody',
   'tr',
   'section',
-];
+};
 
 const List<String> _kListTags = <String>['ul', 'ol'];
-
-bool _isBlockTag(String? tag) => _kBlockTags.contains(tag);
 
 bool _isListTag(String tag) => _kListTags.contains(tag);
 
@@ -204,7 +202,12 @@ class MarkdownBuilder implements md.NodeVisitor {
   final List<GestureRecognizer> _linkHandlers = <GestureRecognizer>[];
   String? _currentBlockTag;
   String? _lastVisitedTag;
-  bool _isInBlockquote = false;
+
+  // The built-in block tags plus the tags of this builder's own block builders.
+  final Set<String> _blockTags = <String>{..._kBlockTags};
+
+  // How many blockquotes enclose the element being visited.
+  int _blockquoteDepth = 0;
 
   /// Returns widgets that display the given Markdown nodes.
   ///
@@ -215,11 +218,14 @@ class MarkdownBuilder implements md.NodeVisitor {
     _tables.clear();
     _inlines.clear();
     _linkHandlers.clear();
-    _isInBlockquote = false;
+    _blockquoteDepth = 0;
 
+    _blockTags
+      ..clear()
+      ..addAll(_kBlockTags);
     builders.forEach((String key, MarkdownElementBuilder value) {
       if (value.isBlockElement()) {
-        _kBlockTags.add(key);
+        _blockTags.add(key);
       }
     });
 
@@ -234,9 +240,11 @@ class MarkdownBuilder implements md.NodeVisitor {
 
     assert(_tables.isEmpty);
     assert(_inlines.isEmpty);
-    assert(!_isInBlockquote);
+    assert(_blockquoteDepth == 0);
     return _blocks.single.children;
   }
+
+  bool _isBlockTag(String? tag) => _blockTags.contains(tag);
 
   @override
   bool visitElementBefore(md.Element element) {
@@ -262,7 +270,7 @@ class MarkdownBuilder implements md.NodeVisitor {
           start = int.parse(element.attributes['start']!) - 1;
         }
       } else if (tag == 'blockquote') {
-        _isInBlockquote = true;
+        _blockquoteDepth += 1;
       } else if (tag == 'table') {
         _tables.add(_TableElement());
       } else if (tag == 'tr') {
@@ -378,6 +386,7 @@ class MarkdownBuilder implements md.NodeVisitor {
       child = _ScrollControllerBuilder(
         builder: (BuildContext context, ScrollController preScrollController, Widget? child) {
           return _buildScrollbar(
+            context: context,
             controller: preScrollController,
             child: SingleChildScrollView(
               controller: preScrollController,
@@ -443,10 +452,9 @@ class MarkdownBuilder implements md.NodeVisitor {
             element.children!.add(md.Text(''));
           }
           Widget bullet;
-          final dynamic el = element.children![0];
-          if (el is md.Element && el.attributes['type'] == 'checkbox') {
-            final bool val = el.attributes.containsKey('checked');
-            bullet = _buildCheckbox(val);
+          final md.Element? checkbox = _taskListCheckbox(element);
+          if (checkbox != null) {
+            bullet = _buildCheckbox(checkbox.attributes.containsKey('checked'));
           } else {
             bullet = _buildBullet(_listIndents.last);
           }
@@ -473,6 +481,7 @@ class MarkdownBuilder implements md.NodeVisitor {
           child = _ScrollControllerBuilder(
             builder: (BuildContext context, ScrollController tableScrollController, Widget? child) {
               return _buildScrollbar(
+                context: context,
                 controller: tableScrollController,
                 thumbVisibility: styleSheet.tableScrollbarThumbVisibility,
                 child: SingleChildScrollView(
@@ -489,7 +498,7 @@ class MarkdownBuilder implements md.NodeVisitor {
           child = _buildTable();
         }
       } else if (tag == 'blockquote') {
-        _isInBlockquote = false;
+        _blockquoteDepth -= 1;
         child = DecoratedBox(
           decoration: styleSheet.blockquoteDecoration!,
           child: Padding(padding: styleSheet.blockquotePadding!, child: child),
@@ -673,11 +682,37 @@ class MarkdownBuilder implements md.NodeVisitor {
     }
   }
 
-  Widget _buildScrollbar({required ScrollController controller, bool? thumbVisibility, required Widget child}) {
-    if (_useMaterialUi) {
-      return mui.Scrollbar(controller: controller, thumbVisibility: thumbVisibility, child: child);
+  Widget _buildScrollbar({
+    required BuildContext context,
+    required ScrollController controller,
+    bool? thumbVisibility,
+    required Widget child,
+  }) {
+    // A scrollbar insets itself by the ambient MediaQuery padding, so that a
+    // full-screen scroll view keeps its bar clear of the system UI. This one
+    // belongs to a block inside the content, where that padding would lift it
+    // off the block's edge (#30, #44). Only the bar loses the padding: the
+    // block's own content still sees the original MediaQuery.
+    final MediaQueryData mediaQuery = MediaQuery.of(context);
+    final Widget content = MediaQuery(data: mediaQuery, child: child);
+    return MediaQuery(
+      data: mediaQuery.copyWith(padding: EdgeInsets.zero),
+      child: _useMaterialUi
+          ? mui.Scrollbar(controller: controller, thumbVisibility: thumbVisibility, child: content)
+          : Scrollbar(controller: controller, thumbVisibility: thumbVisibility, child: content),
+    );
+  }
+
+  /// Returns the checkbox of a task list [item], or null for an ordinary item.
+  ///
+  /// The parser puts the checkbox first in the item or, when the list is loose
+  /// (it has blank lines between its blocks), first in the item's paragraph.
+  md.Element? _taskListCheckbox(md.Element item) {
+    md.Node? first = item.children?.firstOrNull;
+    if (first is md.Element && first.tag == 'p') {
+      first = first.children?.firstOrNull;
     }
-    return Scrollbar(controller: controller, thumbVisibility: thumbVisibility, child: child);
+    return first is md.Element && first.attributes['type'] == 'checkbox' ? first : null;
   }
 
   Widget _buildCheckbox(bool checked) {
@@ -766,7 +801,7 @@ class MarkdownBuilder implements md.NodeVisitor {
       _inlines.add(
         _InlineElement(
           tag,
-          style: _isInBlockquote ? styleSheet.blockquote : (tag != null ? styleSheet.styles[tag] : null),
+          style: _blockquoteDepth > 0 ? styleSheet.blockquote : (tag != null ? styleSheet.styles[tag] : null),
         ),
       );
     }

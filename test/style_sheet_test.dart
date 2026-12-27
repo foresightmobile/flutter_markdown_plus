@@ -2,16 +2,123 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'dart:math' as math;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' as mui;
 
 import 'utils.dart';
 
 void main() => defineTests();
 
+double _contrastRatio(Color a, Color b) {
+  final double l1 = a.computeLuminance();
+  final double l2 = b.computeLuminance();
+  return (math.max(l1, l2) + 0.05) / (math.min(l1, l2) + 0.05);
+}
+
+/// Pumps [app] and checks that every task-list checkbox in it is [primary] and
+/// stands out from the page's [background].
+Future<void> _expectLegibleCheckboxes(
+  WidgetTester tester,
+  Widget app, {
+  required Color primary,
+  required Color background,
+}) async {
+  await tester.pumpWidget(app);
+  await tester.pumpAndSettle();
+  final List<Color?> colors = tester.widgetList<Icon>(find.byType(Icon)).map((Icon icon) => icon.color).toList();
+  // Two checkboxes for each of the three style sheets under test.
+  expect(colors, hasLength(6));
+  expect(colors, everyElement(primary));
+  // WCAG 2.2 asks for at least 3:1 for user interface components.
+  expect(_contrastRatio(colors.first!, background), greaterThanOrEqualTo(3.0));
+}
+
 void defineTests() {
+  // The checkbox used `ThemeData.primaryColor`, which is the surface colour in a
+  // dark theme, so the boxes were drawn but could not be seen.
+  group('Task list checkbox colour (#32)', () {
+    const String data = '- [ ] todo\n- [x] done';
+    const Color seed = Color(0xFF2962FF);
+
+    for (final Brightness brightness in Brightness.values) {
+      final Map<String, ThemeData> legacyThemes = <String, ThemeData>{
+        'default': ThemeData(brightness: brightness),
+        'seeded': ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: brightness),
+        ),
+        // Material 2's light primary is 2.99:1 on its own background, before and
+        // after this fix, so only its dark theme can meet the 3:1 check.
+        if (brightness == Brightness.dark) 'Material 2': ThemeData(brightness: brightness, useMaterial3: false),
+      };
+      final Map<String, mui.ThemeData> materialUiThemes = <String, mui.ThemeData>{
+        'default': mui.ThemeData(brightness: brightness),
+        'seeded': mui.ThemeData(
+          colorScheme: mui.ColorScheme.fromSeed(seedColor: seed, brightness: brightness),
+        ),
+        if (brightness == Brightness.dark) 'Material 2': mui.ThemeData(brightness: brightness, useMaterial3: false),
+      };
+
+      legacyThemes.forEach((String name, ThemeData theme) {
+        testWidgets('is legible in a $name ${brightness.name} theme', (WidgetTester tester) async {
+          await _expectLegibleCheckboxes(
+            tester,
+            MaterialApp(
+              theme: theme,
+              home: Scaffold(
+                body: Builder(
+                  builder: (BuildContext context) => Column(
+                    children: <Widget>[
+                      const MarkdownBody(data: data),
+                      MarkdownBody(data: data, styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context))),
+                      MarkdownBody(data: data, styleSheet: MarkdownStyleSheet.largeFromTheme(Theme.of(context))),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            primary: theme.colorScheme.primary,
+            background: theme.scaffoldBackgroundColor,
+          );
+        });
+      });
+
+      materialUiThemes.forEach((String name, mui.ThemeData theme) {
+        testWidgets('is legible in a $name ${brightness.name} material_ui theme', (WidgetTester tester) async {
+          await _expectLegibleCheckboxes(
+            tester,
+            mui.MaterialApp(
+              theme: theme,
+              home: mui.Scaffold(
+                body: Builder(
+                  builder: (BuildContext context) => Column(
+                    children: <Widget>[
+                      const MarkdownBody(data: data),
+                      MarkdownBody(
+                        data: data,
+                        styleSheet: MarkdownStyleSheet.fromMaterialUiTheme(mui.Theme.of(context)),
+                      ),
+                      MarkdownBody(
+                        data: data,
+                        styleSheet: MarkdownStyleSheet.largeFromMaterialUiTheme(mui.Theme.of(context)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            primary: theme.colorScheme.primary,
+            background: theme.scaffoldBackgroundColor,
+          );
+        });
+      });
+    }
+  });
+
   group('Style Sheet', () {
     testWidgets('equality - Cupertino', (WidgetTester tester) async {
       const CupertinoThemeData theme = CupertinoThemeData(brightness: Brightness.light);
@@ -169,7 +276,7 @@ void defineTests() {
       expect(style.img, theme.textTheme.bodyMedium);
 
       // checkbox
-      expect(style.checkbox!.color, theme.primaryColor);
+      expect(style.checkbox!.color, theme.colorScheme.primary);
       expect(style.checkbox!.fontSize, theme.textTheme.bodyMedium!.fontSize);
 
       // tableHead
