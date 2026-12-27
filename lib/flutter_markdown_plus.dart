@@ -3,6 +3,13 @@
 // found in the LICENSE file.
 
 /// A library to render markdown formatted text.
+///
+/// {@category Migration}
+/// {@category Styling}
+/// {@category Builders}
+/// {@category Images}
+/// {@category Selection}
+/// {@category Troubleshooting}
 library;
 
 export 'src/builder.dart';

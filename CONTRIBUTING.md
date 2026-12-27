@@ -36,6 +36,7 @@ New test files should define a `defineTests()` entry point and be registered in
 - Format only staged files: `sh ./scripts/format.sh --only-staged`
 - Format with exit-on-change: `sh ./scripts/format.sh --set-exit-if-changed`
 - Analyze code: `flutter analyze --no-pub .`
+- Check the API reference and guides: `./scripts/check_docs.sh`
 - Full validation: `./validate.sh` (runs clean, pub get, format, analyze, and test; pass `--goldens` to include golden tests)
 
 ### Package management
@@ -63,6 +64,18 @@ What that means in practice:
 - Never hand-edit a lockfile. Regenerate it with `flutter pub get`.
 - The Compatibility Floor is enforced by running `flutter analyze` and
   `flutter test` on Flutter 3.47.0, not by the committed lockfiles. Do both.
+
+### Guides
+
+The guides in `doc/` are published as topics in the pub.dev API reference.
+
+- To add a guide, list it in `dartdoc_options.yaml` and add its `{@category}` tag
+  to `lib/flutter_markdown_plus.dart`.
+- Use absolute URLs for links and images, and don't use `[ClassName]` references.
+  Relative links break on pub.dev, and references in guides cause `dart doc`
+  warnings.
+- Don't rename a category key or a file in `screenshots/`. Published pages link to
+  them.
 
 ### Example app
 
@@ -138,8 +151,8 @@ Publishing goes to pub.dev and is **tag-triggered**.
   PR with a pinned matrix:
   - `validate-floor`: `./validate.sh` on Flutter `3.47.0` (`ubuntu-latest`,
     goldens skipped).
-  - `validate-latest`: `./validate.sh --goldens` (`GOLDENS=true`) on Flutter
-    `3.50.1` (`macos-26`).
+  - `validate-latest`: `./validate.sh --goldens` (`GOLDENS=true`) and
+    `./scripts/check_docs.sh` on Flutter `3.50.1` (`macos-26`).
   - Example builds on Flutter `3.50.1`: Android APK (`ubuntu-latest`), iOS
     simulator (`xcode-27` / Xcode 27.x), and web (`ubuntu-latest`).
   - `integration-android`: Android API 36 integration tests on Flutter `3.50.1`
