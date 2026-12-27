@@ -1,3 +1,23 @@
+## 2.0.1
+
+Bug fixes only. There are no public API changes, and the minimum Flutter and Dart versions stay the same.
+
+**Fixes that can change how your app looks:**
+* Task-list checkboxes in Material themes are now visible in dark themes. `fromTheme`, `largeFromTheme`, `fromMaterialUiTheme` and `largeFromMaterialUiTheme` colour them with `theme.colorScheme.primary` instead of `theme.primaryColor`, which matches the background in a default dark theme. If your app sets `primaryColor` separately from its colour scheme, its checkboxes will change colour; set `MarkdownStyleSheet.checkbox` to choose your own (PR #221, refs #32)
+* Task lists with blank lines between items now show checkboxes instead of plain bullets (PR #221)
+* Scrollbars on wide tables and code blocks now sit on the bottom edge of the block at full width. They no longer shift or shrink to clear the screen's safe area. Widgets inside the block still see the original `MediaQuery` (PR #221, refs #30, #44)
+* `Markdown(noScroll: true)` now applies `padding` once around the content instead of around every block, so blocks sit closer together than before (PR #221)
+* Text after a nested blockquote now keeps the `blockquote` style (PR #221)
+
+**Other fixes:**
+* A custom block tag registered through `builders` now affects only the widget it was passed to. Before, it changed how other Markdown widgets in the app laid out the same tag (PR #221)
+* Raised the `markdown` constraint to `^7.4.0`, which fixes a line holding only a hyphen deleting the text above it. The text now shows as a heading, as it does on GitHub (PR #222, refs #54)
+
+**Documentation and tests:**
+* Added `README.md` recipes for SVGs with `imageBuilder`, inline images with `WidgetSpan`, `blockSpacing` and `TextWidthBasis`. The note on copying right-to-left content from a `SelectionArea` now also covers tables and lists (PR #222)
+* `validate.sh` now fails if the Compatibility Floor in `pubspec.yaml`, `example/pubspec.yaml` and the CI workflow's `FLUTTER_FLOOR` don't match (PR #222, refs #170)
+* Fixed image stream leaks in `test/link_test.dart` and `test/uri_test.dart` (PR #222)
+
 ## 2.0.0
 
 This release adds support for apps built on `package:material_ui` and `package:cupertino_ui`. It is a major version because the minimum Flutter version goes up. No public API is removed or changed, and apps that still use `package:flutter/material.dart` or `package:flutter/cupertino.dart` keep working without code changes.
