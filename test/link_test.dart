@@ -52,6 +52,26 @@ void defineTests() {
       }
     });
 
+    // `markdown` before 7.4.0 dropped everything above the hyphen.
+    testWidgets('should keep a link above a line with a lone hyphen (#54)', (WidgetTester tester) async {
+      MarkdownLink? linkTapResults;
+      await tester.pumpWidget(
+        boilerplate(
+          MarkdownBody(
+            data: '[Best Regards](/uri)  \nSally McMahon\n-\n',
+            onTapLink: (String text, String? href, String title) => linkTapResults = MarkdownLink(text, href, title),
+          ),
+        ),
+      );
+
+      final Finder textFinder = find.text('Best Regards\nSally McMahon');
+      expect(textFinder, findsOneWidget);
+
+      final TextSpan span = tester.widget<Text>(textFinder).textSpan! as TextSpan;
+      expectLinkTextSpan(span.children!.first as TextSpan, 'Best Regards');
+      expectLinkTap(linkTapResults, const MarkdownLink('Best Regards', '/uri'));
+    });
+
     testWidgets('should work next to other links', (WidgetTester tester) async {
       final List<MarkdownLink> linkTapResults = <MarkdownLink>[];
       const String data = '[First Link](firstHref) and [Second Link](secondHref)';
