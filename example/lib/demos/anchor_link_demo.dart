@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown/markdown.dart' as md;
+
 import '../shared/markdown_demo_widget.dart';
 
 // ignore_for_file: public_member_api_docs
@@ -22,7 +23,8 @@ culpa qui officia deserunt mollit anim id est laborum.
 ''';
 
 // Markdown source data with a table of contents made of anchor links.
-const String _data = '''
+const String _data =
+    '''
 # Anchor Links
 
 - [Getting Started](#getting-started)
@@ -125,11 +127,7 @@ class _AnchorLinkDemoState extends State<AnchorLinkDemo> {
             onTapLink: (String text, String? href, String title) {
               final BuildContext? target = _anchors.contextFor(href);
               if (target != null) {
-                Scrollable.ensureVisible(
-                  target,
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
-                );
+                Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
               }
             },
           ),

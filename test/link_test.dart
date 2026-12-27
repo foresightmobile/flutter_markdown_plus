@@ -120,8 +120,7 @@ void defineTests() {
           children: <Widget>[
             Expanded(
               child: MarkdownBody(
-                data:
-                    '''links: [![first](image.png)](https://link.com) [![second](image.png)](https://link.com) [![third](image.png)](https://link.com)''',
+                data: '''links: [![first](image.png)](https://link.com) [![second](image.png)](https://link.com) [![third](image.png)](https://link.com)''',
                 onTapLink: (String text, String? href, String title) {},
               ),
             ),

@@ -104,9 +104,8 @@ void defineTests() {
 
       const String data = '|Header|\n|----|\n|Column|';
       const TableCellVerticalAlignment tableCellVerticalAlignment = TableCellVerticalAlignment.top;
-      final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(
-        theme,
-      ).copyWith(tableVerticalAlignment: tableCellVerticalAlignment);
+      final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(theme)
+          .copyWith(tableVerticalAlignment: tableCellVerticalAlignment);
 
       await tester.pumpWidget(boilerplate(MarkdownBody(data: data, styleSheet: style)));
 
@@ -122,9 +121,8 @@ void defineTests() {
 
       const String data = '|Header|\n|----|\n|Column|';
       const TableCellVerticalAlignment tableCellVerticalAlignment = TableCellVerticalAlignment.bottom;
-      final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(
-        theme,
-      ).copyWith(tableVerticalAlignment: tableCellVerticalAlignment);
+      final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(theme)
+          .copyWith(tableVerticalAlignment: tableCellVerticalAlignment);
 
       await tester.pumpWidget(boilerplate(MarkdownBody(data: data, styleSheet: style)));
 
@@ -502,9 +500,8 @@ void defineTests() {
         const String data = '|Header|\n|----|\n|Body|';
         const EdgeInsets headerPadding = EdgeInsets.all(20);
         const EdgeInsets bodyPadding = EdgeInsets.all(10);
-        final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(
-          theme,
-        ).copyWith(tableHeadCellsPadding: headerPadding, tableCellsPadding: bodyPadding);
+        final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(theme)
+            .copyWith(tableHeadCellsPadding: headerPadding, tableCellsPadding: bodyPadding);
 
         await tester.pumpWidget(boilerplate(MarkdownBody(data: data, styleSheet: style)));
 
@@ -544,9 +541,8 @@ void defineTests() {
         const String data = '|Header|\n|----|\n|Body|';
         final BoxDecoration headerDecoration = BoxDecoration(color: Colors.blue.shade100);
         final BoxDecoration bodyDecoration = BoxDecoration(color: Colors.grey.shade100);
-        final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(
-          theme,
-        ).copyWith(tableHeadCellsDecoration: headerDecoration, tableCellsDecoration: bodyDecoration);
+        final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(theme)
+            .copyWith(tableHeadCellsDecoration: headerDecoration, tableCellsDecoration: bodyDecoration);
 
         await tester.pumpWidget(boilerplate(MarkdownBody(data: data, styleSheet: style)));
 
@@ -564,9 +560,8 @@ void defineTests() {
 
         const String data = '|Header|\n|----|\n|Body|';
         final BoxDecoration bodyDecoration = BoxDecoration(color: Colors.grey.shade100);
-        final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(
-          theme,
-        ).copyWith(tableCellsDecoration: bodyDecoration);
+        final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(theme)
+            .copyWith(tableCellsDecoration: bodyDecoration);
 
         await tester.pumpWidget(boilerplate(MarkdownBody(data: data, styleSheet: style)));
 
@@ -583,9 +578,8 @@ void defineTests() {
         const String data = '|H1|H2|\n|--|--|\n|R1C1|R1C2|\n|R2C1|R2C2|\n|R3C1|R3C2|';
         final BoxDecoration headerDecoration = BoxDecoration(color: Colors.blue.shade100);
         final BoxDecoration bodyDecoration = BoxDecoration(color: Colors.grey.shade100);
-        final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(
-          theme,
-        ).copyWith(tableHeadCellsDecoration: headerDecoration, tableCellsDecoration: bodyDecoration);
+        final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(theme)
+            .copyWith(tableHeadCellsDecoration: headerDecoration, tableCellsDecoration: bodyDecoration);
 
         await tester.pumpWidget(boilerplate(MarkdownBody(data: data, styleSheet: style)));
 

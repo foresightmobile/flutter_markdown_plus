@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'utils.dart';
 
 void main() => defineTests();
@@ -13,9 +14,8 @@ void defineTests() {
   group('Text Alignment', () {
     testWidgets('apply text alignments from stylesheet', (WidgetTester tester) async {
       final ThemeData theme = ThemeData.light().copyWith(textTheme: textTheme);
-      final MarkdownStyleSheet style1 = MarkdownStyleSheet.fromTheme(
-        theme,
-      ).copyWith(h1Align: WrapAlignment.center, h3Align: WrapAlignment.end);
+      final MarkdownStyleSheet style1 = MarkdownStyleSheet.fromTheme(theme)
+          .copyWith(h1Align: WrapAlignment.center, h3Align: WrapAlignment.end);
 
       const String data = '# h1\n ## h2';
       await tester.pumpWidget(boilerplate(MarkdownBody(data: data, styleSheet: style1)));
@@ -45,9 +45,8 @@ void defineTests() {
 
     testWidgets('should align formatted text', (WidgetTester tester) async {
       final ThemeData theme = ThemeData.light().copyWith(textTheme: textTheme);
-      final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(
-        theme,
-      ).copyWith(textAlign: WrapAlignment.spaceBetween);
+      final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(theme)
+          .copyWith(textAlign: WrapAlignment.spaceBetween);
 
       const String data = 'hello __my formatted text__';
       await tester.pumpWidget(boilerplate(MarkdownBody(data: data, styleSheet: style)));
@@ -58,9 +57,8 @@ void defineTests() {
 
     testWidgets('should align selectable text', (WidgetTester tester) async {
       final ThemeData theme = ThemeData.light().copyWith(textTheme: textTheme);
-      final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(
-        theme,
-      ).copyWith(textAlign: WrapAlignment.spaceBetween);
+      final MarkdownStyleSheet style = MarkdownStyleSheet.fromTheme(theme)
+          .copyWith(textAlign: WrapAlignment.spaceBetween);
 
       const String data = 'hello __my formatted text__';
       await tester.pumpWidget(
