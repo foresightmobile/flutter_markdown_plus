@@ -133,7 +133,8 @@ images, etc.), style-sheet tests, selection/interaction tests, platform
 compatibility tests, and mock-based image tests. `test/all.dart` runs the
 complete suite. An integration suite in `example/integration_test/` runs on a
 device or emulator (link taps, scrolling, task-list checkboxes, text selection,
-example app launch).
+example app launch, and the selection toolbar and Copy in a `material_ui` app in
+light and dark mode).
 
 ## Releasing & publishing
 

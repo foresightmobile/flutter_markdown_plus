@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:material_ui/material_ui.dart' as mui;
 
 /// Wraps a scrollable [Markdown] widget in a minimal [MaterialApp] so
 /// integration tests can pump a deterministic widget tree without depending on
@@ -25,6 +26,22 @@ Widget buildMarkdownBodyApp({required String data}) {
     home: Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(child: MarkdownBody(data: data)),
+      ),
+    ),
+  );
+}
+
+/// Wraps a scrollable [Markdown] widget in a minimal `package:material_ui`
+/// [mui.MaterialApp], with no legacy theme or localizations above it, in the
+/// given [brightness].
+Widget buildMaterialUiMarkdownApp({required String data, required Brightness brightness, bool selectable = false}) {
+  return mui.MaterialApp(
+    theme: mui.ThemeData(brightness: Brightness.light),
+    darkTheme: mui.ThemeData(brightness: Brightness.dark),
+    themeMode: brightness == Brightness.dark ? mui.ThemeMode.dark : mui.ThemeMode.light,
+    home: mui.Scaffold(
+      body: SafeArea(
+        child: Markdown(data: data, selectable: selectable),
       ),
     ),
   );
